@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Contáctame - MiPortfolio{% endblock %}
+{% block content %}
+<div class="main-content">
+  <div class="container" style="max-width:720px; margin:0 auto;">
+    <div class="profile-card">
+      <h1>Contáctame</h1>
+      <p>Si quieres escribirme un mensaje directo, completa el formulario y te responderé a la brevedad.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div style="margin-bottom:1rem; padding:0.75rem; border-radius:6px; background:#f3f4f6;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div style="display:grid; gap:0.75rem;">
+          {{ form.name.label_tag }} {{ form.name }}
+          {{ form.email.label_tag }} {{ form.email }}
+          {{ form.phone.label_tag }} {{ form.phone }}
+          {{ form.subject.label_tag }} {{ form.subject }}
+          {{ form.message.label_tag }} {{ form.message }}
+        </div>
+
+        <div style="margin-top:1rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="submit" class="submit-btn">Enviar mensaje</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

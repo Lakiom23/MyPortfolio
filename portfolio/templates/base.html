@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MiPortfolio{% endblock %}</title>
+    
+    <!-- Fuente Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Nuestro CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Barra de Navegación -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo a la izquierda -->
+            <div class="nav-logo">
+                <a href="{% url 'home' %}">MiPortfolio</a>
+            </div>
+
+            <!-- Menú a la derecha -->
+            <div class="nav-menu">
+                <a href="{% url 'home' %}">Inicio</a>
+                
+                {% if user.is_authenticated %}
+                    <!-- Menú para usuarios logueados -->
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'portfolio_public' user.username %}">Mi Perfil</a>
+
+                {% endif %}
+                <!-- Menú para visitantes -->
+                    <a href="{% url 'search_portfolios' %}">Portafolios</a>
+                    <a href="{%url 'search_projects' %}">Proyectos</a>
+                    <a href="{%url 'contact' %}">Contáctame</a>                <!-- Botón Login/Logout -->
+                {% if user.is_authenticated %}
+                    <a href="{% url 'logout'%}" class="logout-btn">Cerrar Sesión</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="login-btn">Iniciar Sesión</a>
+                    <a href="{% url 'register' %}" class="login-btn">Regístrate</a>
+                    
+                {% endif %}
+            </div>
+
+            <!-- Botón para móviles -->
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+        {% block content %}
+        <!-- El contenido específico de cada página va aquí -->
+        {% endblock %}
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 MiPortfolio. Todos los derechos reservados.</p>
+            <a href="{%url 'contact' %}" class="footer-link" title="Ir a la página de contacto">Contáctame</a>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

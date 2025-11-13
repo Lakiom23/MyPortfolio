@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} Portafolio de {{ portfolio_user.username }} - MiPortfolio{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container">
+        <!-- Banner de Previsualización -->
+        {% if preview %}
+        <div style="background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; text-align: center;">
+            <strong>👁️ Vista de Previsualización</strong> - Esta es cómo los demás ven tu portafolio. 
+            <a href="{% url 'dashboard' %}" style="color: #92400e; text-decoration: underline; margin-left: 0.5rem;">
+                Volver al Dashboard
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Header del Portafolio -->
+        <div class="profile-card" style="padding: 1.5rem;">
+            <div id="presentation-card" style="display:flex; gap:1.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+                <!-- Left: info -->
+                <div style="display:flex; gap:1rem; align-items:center; flex:1; min-width:260px;">
+                    {% if profile.profile_image %}
+                    <img src="{{ profile.profile_image.url }}" alt="Foto de {{ portfolio_user.username }}" 
+                         style="width:110px; height:110px; border-radius:12px; object-fit:cover; border:3px solid var(--primary-color);">
+                    {% else %}
+                    <div style="width:110px; height:110px; background:#e5e7eb; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; font-size:2rem; color:#6b7280; border:3px solid var(--primary-color);">
+                        👤
+                    </div>
+                    {% endif %}
+
+                    <div style="min-width:160px;">
+                        <h1 style="margin:0; font-size:1.5rem;">{{ portfolio_user.get_full_name|default:portfolio_user.username }}</h1>
+                        {% if profile.title %}<div style="color:#374151; margin-top:0.25rem;">{{ profile.title }}</div>{% endif %}
+                        {% if profile.specialty %}<div class="skill-tag" style="margin-top:0.5rem;">{{ profile.get_specialty_display }}</div>{% endif %}
+
+                        <!-- pequeñas herramientas / tecnologías (limitadas) -->
+                        {% with skills|slice:":6" as small_skills %}
+                        {% if small_skills %}
+                        <div style="margin-top:0.6rem; display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            {% for s in small_skills %}
+                                <span class="skill-tag" style="font-size:0.8rem;">{{ s.name }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+
+                        <!-- contacto rápido -->
+                        <div id="contact-quick" style="margin-top:0.6rem; display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+                            {% if profile.email_public %}
+                            <a href="mailto:{{ profile.email_public }}" class="view-profile-btn" style="font-size:0.9rem;">📧 {{ profile.email_public }}</a>
+                            {% endif %}
+                            {% if profile.phone %}
+                            <a href="tel:{{ profile.phone }}" class="view-profile-btn" style="font-size:0.9rem;">📞 {{ profile.phone }}</a>
+                            {% endif %}
+                            {% for social in social_networks %}
+                                {% if social.platform in 'github linkedin' %}
+                                    <a href="{{ social.url }}" target="_blank" class="view-profile-btn" style="font-size:0.9rem;">{{ social.get_platform_display }}</a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <!-- Botones (debajo del contacto) -->
+                        <div style="margin-top:0.8rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                            {% if profile.curriculum %}
+                                <a href="{{ profile.curriculum.url }}" target="_blank" rel="noopener" class="view-profile-btn" style="padding:0.35rem 0.6rem;">
+                                    👁️ Ver CV
+                                </a>
+
+                                <a href="{% url 'curriculum_download' portfolio_user.username %}" class="submit-btn" style="padding:0.35rem 0.6rem;">
+                                    ⬇️ Descargar CV
+                                </a>
+                            {% endif %}
+
+                        
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: QR + acciones -->
+                <div style="display:flex; flex-direction:column; align-items:center; gap:0.6rem; min-width:180px;">
+                    <!-- preview (default svg) -->
+                    <img id="portfolio-qr" src="{% url 'portfolio_qr' portfolio_user.username %}" alt="QR portafolio" style="width:140px; height:140px;">
+
+                    <div style="display:flex; gap:0.5rem; margin-top:0.25rem; align-items:center;">
+                        <select id="qr-format-select" style="padding:0.35rem; border-radius:6px;">
+                            <option value="svg">SVG (vector)</option>
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                        </select>
+                        <button type="button" class="submit-btn" onclick="downloadQRFormat('{{ portfolio_user.username }}')">⬇️ Descargar QR</button>
+                    </div>
+
+                    <small style="color:#6b7280; font-size:0.8rem;">Escanea para abrir este portafolio</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Biografía -->
+        {% if profile.bio %}
+        <div style="max-width: 600px; margin: 2rem auto 0;">
+            <p style="font-size: 1.1rem; line-height: 1.6; color: #6b7280;">
+                {{ profile.bio }}
+            </p>
+        </div>
+        {% endif %}
+        
+        <!-- Información de Contacto -->
+        {% if profile.email_public or profile.phone or profile.address %}
+        <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+            {% if profile.email_public %}
+            <div style="text-align: center;">
+                <div style="font-size: 1.5rem;">📧</div>
+                <a href="mailto:{{ profile.email_public }}" style="color: var(--primary-color); text-decoration: none;">
+                    {{ profile.email_public }}
+                </a>
+            </div>
+            {% endif %}
+            
+            {% if profile.phone %}
+            <div style="text-align: center;">
+                <div style="font-size: 1.5rem;">📞</div>
+                <span style="color: #6b7280;">{{ profile.phone }}</span>
+            </div>
+            {% endif %}
+            
+            {% if profile.address %}
+            <div style="text-align: center;">
+                <div style="font-size: 1.5rem;">📍</div>
+                <span style="color: #6b7280;">{{ profile.address }}</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Sección de Habilidades -->
+        {% if skills %}
+        <div class="profile-card" style="margin-top: 2rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem;">🛠️ Habilidades</h2>
+            <div class="skills-container" style="justify-content: center;">
+                {% for skill in skills %}
+                <span class="skill-tag" style="font-size: 1rem;">
+                    {{ skill.name }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Sección de Proyectos -->
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem;">🚀 Proyectos Destacados</h2>
+
+            {% if projects %}
+            <div class="projects-grid">
+                {% for project in projects %}
+                <div class="project-card {% if project.featured %}featured-project{% endif %}">
+                    {% if project.image %}
+                    <div class="project-image" style="background-image: url('{{ project.image.url }}');"></div>
+                    {% else %}
+                    <div class="project-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #f3f4f6;">
+                        🖼️
+                    </div>
+                    {% endif %}
+                    
+                    <div class="project-content">
+                        <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span class="project-category">{{ project.get_project_type_display }}</span>
+                                <h3 class="project-name">{{ project.title }}</h3>
+                            </div>
+                            {% if project.featured %}
+                            <span class="skill-tag" style="background: #fef3c7; color: #92400e;">
+                                ⭐ Destacado
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <p class="project-description">{{ project.description|truncatewords:30 }}</p>
+                        
+                        {% if project.technologies %}
+                        <div style="margin: 1rem 0;">
+                            <div class="skills-container">
+                                {% for tech in project.get_technology_list|slice:":5" %}
+                                <span class="skill-tag" style="font-size: 0.8rem;">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div style="display:flex; justify-content: space-between; align-items:center; margin-top:1rem;">
+                            <div>
+                                {% if project.end_date %}
+                                <small style="color: #6b7280;">Finalizado: {{ project.end_date|date:"M Y" }}</small>
+                                {% elif project.start_date %}
+                                <small style="color: #6b7280;">Iniciado: {{ project.start_date|date:"M Y" }}</small>
+                                {% endif %}
+                            </div>
+                            <div style="display:flex; gap:0.5rem;">
+                                <a href="{% url 'project_detail' project.id %}" class="view-profile-btn">Ver</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div style="text-align:center; margin-top:1.5rem;">
+                <a href="{% url 'user_projects' portfolio_user.username %}" class="submit-btn">
+                    Ver todos los proyectos de {{ portfolio_user.get_full_name|default:portfolio_user.username }}
+                </a>
+            </div>
+
+            {% else %}
+            <div class="profile-card" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;">📁</div>
+                <h3 style="margin-bottom: 0.5rem; color: var(--text-light);">No hay proyectos públicos</h3>
+                <p style="color: #6b7280;">Este usuario aún no ha compartido proyectos públicos.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer del Portafolio -->
+        <div class="profile-card" style="text-align: center; margin-top: 3rem; padding: 2rem;">
+            <h3 style="margin-bottom: 1rem;">¿Te gusta este portafolio?</h3>
+            <p style="color: #6b7280; margin-bottom: 1.5rem;">
+                Crea tu propio portafolio y muestra tu trabajo al mundo
+            </p>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="submit-btn">
+                🚀 Crear Mi Portafolio
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos específicos para el portafolio público */
+.project-image {
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    background-color: #f3f4f6;
+}
+
+.featured-project {
+    border-left: 4px solid #f59e0b;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-card[style*="padding: 3rem 2rem"] {
+        padding: 2rem 1rem !important;
+    }
+    
+    .hero-title[style*="font-size: 2.5rem"] {
+        font-size: 2rem !important;
+    }
+}
+</style>
+
+<script>
+function downloadQRFormat(username){
+  const sel = document.getElementById('qr-format-select');
+  const fmt = sel ? sel.value : 'svg';
+  // abrir la URL con flag download=1 para forzar attachment
+  const url = `{% url 'portfolio_qr' 'USERNAME_PLACEHOLDER' %}`.replace('USERNAME_PLACEHOLDER', username);
+  // append params
+  const dl = `${url}?fmt=${encodeURIComponent(fmt)}&download=1`;
+  // navegar para forzar descarga (abrir en nueva pestaña evita cambiar la página actual)
+  window.open(dl, '_blank');
+}
+</script>
+{% endblock %}

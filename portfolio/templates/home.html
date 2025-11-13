@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">Descubre Talentos Extraordinarios</h1>
+            <p class="hero-subtitle">La plataforma donde los desarrolladores muestran su trabajo</p>
+            <p class="hero-description">
+                Conecta con desarrolladores talentosos, descubre proyectos innovadores 
+                y encuentra inspiración para tu próximo proyecto.
+            </p>
+        </div>
+    </section>
+
+    <hr class="section-separator">
+
+    <!-- Perfiles Destacados -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Desarrolladores Destacados</h2>
+            <div class="profiles-grid">
+                {% for profile in featured_profiles %}
+                <div class="profile-card">
+                    {% if profile.profile_image %}
+                    <div class="profile-image" style="background-image: url('{{ profile.profile_image.url }}')"></div>
+                    {% else %}
+                    <div class="profile-image" style="background-color: #e5e7eb;"></div>
+                    {% endif %}
+                    <h3 class="profile-name">{{ profile.user.username }}</h3>
+                    <p class="profile-title">{{ profile.title|default:"Desarrollador" }}</p>
+                    <p class="profile-bio">{{ profile.bio|truncatewords:20|default:"Apasionado por el desarrollo de software." }}</p>
+                    <a href="" class="view-profile-btn">
+                        Ver Portfolio
+                    </a>
+                </div>
+                {% empty %}
+                <div class="no-profiles">
+                    <p>Aún no hay desarrolladores destacados. ¡Sé el primero en crear tu portfolio!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+              </div>
+            <div style="text-align: center; margin: 2rem 0;">
+            <h3>¿Buscas inspiración?</h3>
+            <p>Explora proyectos increíbles de la comunidad</p>
+            <a href="{% url 'search_portfolios' %}"class="submit-btn" >Explorar Portafolios</a>
+        </div>
+
+        </div>
+      
+    </section>
+
+    <hr class="section-separator">
+
+    <!-- Proyectos Destacados -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Proyectos Destacados</h2>
+            <div class="projects-grid">
+                {% for project in featured_projects %}
+                <div class="project-card">
+                    {% if project.image %}
+                    <div class="project-image" style="background-image: url('{{ project.image.url }}')"></div>
+                    {% else %}
+                    <div class="project-image" style="background-color: #f3f4f6;"></div>
+                    {% endif %}
+                    <div class="project-content">
+                        <span class="project-category">{{ project.get_project_type_display }}</span>
+                        <h3 class="project-name">{{ project.title }}</h3>
+                        <p class="project-description">{{ project.description|truncatewords:25 }}</p>
+                        <p class="project-author">
+                            <small>Por: {{ project.user.username }}</small>
+                        </p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-projects">
+                    <p>No hay proyectos destacados disponibles.</p>
+                </div>
+                {% endfor %}
+
+
+    </section>
+
+    <hr class="section-separator">
+
+    <!-- Proyectos Recientes -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Proyectos Recientes</h2>
+            <div class="projects-grid">
+                {% for project in recent_projects %}
+                <div class="project-card">
+                    {% if project.image %}
+                    <div class="project-image" style="background-image: url('{{ project.image.url }}')"></div>
+                    {% else %}
+                    <div class="project-image" style="background-color: #f3f4f6;"></div>
+                    {% endif %}
+                    <div class="project-content">
+                        <span class="project-category">{{ project.get_project_type_display }}</span>
+                        <h3 class="project-name">{{ project.title }}</h3>
+                        <p class="project-description">{{ project.description|truncatewords:25 }}</p>
+                        <p class="project-author">
+                            <small>Por: {{ project.user.username }}</small>
+                        </p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-projects">
+                    <p>No hay proyectos recientes disponibles.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        </div>
+            <div style="text-align: center; margin: 2rem 0;">
+            <h3>¿Buscas inspiración?</h3>
+            <p>Explora proyectos increíbles de la comunidad</p>
+            <a href="{% url 'search_projects' %}" class="submit-btn">
+                🚀 Explorar Proyectos
+            </a>
+        </div>
+
+        </div>
+      
+
+
+    </section>
+</div>
+{% endblock %}

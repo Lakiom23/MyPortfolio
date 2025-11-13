@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Iniciar Sesión - MiPortfolio{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container">
+        <div style="max-width: 500px; margin: 0 auto; padding: 2rem 0;">
+            <div class="profile-card" style="text-align: left;">
+                <h1 style="margin-bottom: 2rem;">Iniciar Sesión</h1>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {% if error %}
+                    <div style="background: #fee2e2; color: #dc2626; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label class="form-label">Usuario</label>
+                        <input type="text" name="username" class="form-input" placeholder="Nombre de usuario" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-input" placeholder="Contraseña" required>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" style="width: 100%; margin-top: 1rem;">
+                        Iniciar Sesión
+                    </button>
+                </form>
+
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;">
+                    <p style="color: #6b7280;">
+                        ¿No tienes cuenta? 
+                        <a href="{% url 'register' %}" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">
+                            Crear Cuenta
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

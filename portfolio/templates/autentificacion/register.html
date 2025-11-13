@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Registro - MiPortfolio{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container">
+        <div style="max-width: 500px; margin: 0 auto; padding: 2rem 0;">
+            <div class="profile-card" style="text-align: left;">  <!-- ← Quitamos centrado aquí -->
+                <h1 style="margin-bottom: 2rem;">Crear Cuenta</h1>  <!-- ← Sin text-align: center -->
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div style="background: #fee2e2; color: #dc2626; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        <strong>Errores en el formulario:</strong>
+                        <ul style="margin: 0.5rem 0 0 1rem;">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- Campos del formulario alineados a la izquierda -->
+                    <div class="form-group">
+                        <label class="form-label">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        {% if form.username.help_text %}
+                        <div class="helptext">{{ form.username.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.help_text %}
+                        <div class="helptext">{{ form.first_name.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.help_text %}
+                        <div class="helptext">{{ form.last_name.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% if form.email.help_text %}
+                        <div class="helptext">{{ form.email.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ form.password1.label }}</label>
+                        {{ form.password1 }}
+                        {% if form.password1.help_text %}
+                        <div class="helptext">{{ form.password1.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ form.password2.label }}</label>
+                        {{ form.password2 }}
+                        {% if form.password2.help_text %}
+                        <div class="helptext">{{ form.password2.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" style="width: 100%; margin-top: 1rem;">
+                        Crear Cuenta
+                    </button>
+                </form>
+
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;">
+                    <p style="color: #6b7280;">
+                        ¿Ya tienes cuenta? 
+                        <a href="{% url 'login' %}" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">
+                            Iniciar Sesión
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

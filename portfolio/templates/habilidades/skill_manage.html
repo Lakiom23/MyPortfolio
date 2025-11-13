@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agregar Múltiples Habilidades - MiPortfolio{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <!-- Encabezado -->
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 class="hero-title" style="font-size: 2rem;">Agregar Múltiples Habilidades</h1>
+                <p class="hero-description">Agrega varias habilidades a la vez separadas por líneas</p>
+            </div>
+
+            <!-- Mensajes -->
+            {% if messages %}
+            <div style="margin-bottom: 2rem;">
+                {% for message in messages %}
+                <div style="background: {% if message.tags == 'success' %}#d1fae5{% else %}{% if message.tags == 'warning' %}#fef3c7{% else %}#fee2e2{% endif %}{% endif %}; 
+                            color: {% if message.tags == 'success' %}#065f46{% else %}{% if message.tags == 'warning' %}#92400e{% else %}#991b1b{% endif %}{% endif %}; 
+                            padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Formulario Principal -->
+            <div class="profile-card">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label">Habilidades (una por línea) *</label>
+                        <textarea name="skills_text" class="form-textarea" rows="10" 
+                                  placeholder="Python&#10;JavaScript&#10;React&#10;Django&#10;PostgreSQL&#10;Docker&#10;Git&#10;AWS&#10;..."></textarea>
+                        <small style="color: #6b7280; font-size: 0.8rem;">
+                            Escribe cada habilidad en una línea separada. Las habilidades duplicadas no serán agregadas.
+                        </small>
+                    </div>
+
+                    <!-- Botones -->
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 2rem;">
+                        <a href="{% url 'skill_list' %}" 
+                           style="padding: 0.75rem 1.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem; 
+                                  text-decoration: none; color: #6b7280; font-weight: 500;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="submit-btn">
+                            📥 Agregar Habilidades
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Ejemplos y Consejos -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+                <!-- Ejemplo -->
+                <div class="profile-card">
+                    <h4 style="margin-bottom: 1rem; color: var(--text-light);">📝 Ejemplo</h4>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.9rem; line-height: 1.6;">
+                        Python<br>
+                        JavaScript<br>
+                        React<br>
+                        Django<br>
+                        PostgreSQL<br>
+                        Docker<br>
+                        Git<br>
+                        AWS
+                    </div>
+                </div>
+
+                <!-- Consejos -->
+                <div class="profile-card">
+                    <h4 style="margin-bottom: 1rem; color: var(--text-light);">💡 Consejos</h4>
+                    <ul style="color: #6b7280; padding-left: 1.5rem; line-height: 1.6;">
+                        <li>Una habilidad por línea</li>
+                        <li>Usa nombres específicos</li>
+                        <li>Evita duplicados</li>
+                        <li>Puedes editar después</li>
+                        <li>Agrega descripciones luego</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

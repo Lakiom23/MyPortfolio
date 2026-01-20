@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Habilidad - MiPortfolio{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container">
+        <div style="max-width: 500px; margin: 0 auto;">
+            <div class="profile-card" style="text-align: center;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">⚠️</div>
+                <h2 style="margin-bottom: 1rem; color: var(--text-light);">Eliminar Habilidad</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">
+                    ¿Estás seguro de que quieres eliminar la habilidad 
+                    <strong>"{{ skill.name }}"</strong>? Esta acción no se puede deshacer.
+                </p>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <a href="{% url 'skills:skill_list' %}" 
+                           style="padding: 0.75rem 1.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem; 
+                                  text-decoration: none; color: #6b7280; font-weight: 500;">
+                            Cancelar
+                        </a>
+                        <button type="submit" 
+                                style="background: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; 
+                                       border-radius: 0.375rem; font-weight: 600; cursor: pointer;">
+                            🗑️ Sí, Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

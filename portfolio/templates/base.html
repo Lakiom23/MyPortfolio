@@ -1,76 +1,166 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es">
+<html class="light" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Prevent FOUC: apply saved or system dark theme immediately -->
+    <script>
+    (function(){
+        try {
+            const theme = localStorage.getItem('theme');
+            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (e) {}
+    })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}MiPortfolio{% endblock %}</title>
-    
-    <!-- Fuente Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
-    
-    <!-- Nuestro CSS -->
+
+    <!-- Tailwind CDN (con plugins) -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Tailwind config -->
+    <script src="{% static 'js/tailwind.config.js' %}"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <!-- Keep project static CSS as fallback -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
-    <!-- Barra de Navegación -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <!-- Logo a la izquierda -->
-            <div class="nav-logo">
-                <a href="{% url 'home' %}">MiPortfolio</a>
+<body class="bg-gray-100 dark:bg-gray-900 text-text-main font-display antialiased">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full bg-gray-100/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-[#273449]/10">
+        <div class="px-4 md:px-10 py-4 flex items-center justify-between mx-auto max-w-7xl">
+            <div class="flex items-center gap-3">
+                <a href="{% url 'home' %}" class="flex items-center gap-3">
+                    <div class="flex items-center justify-center h-10 w-10 rounded-lg bg-primary text-text-main">
+                        <span class="material-symbols-outlined !text-[20px]">terminal</span>
+                    </div>
+                    <h2 class="text-text-main dark:text-white text-xl font-bold tracking-tight">MiPortfolio</h2>
+                </a>
             </div>
 
-            <!-- Menú a la derecha -->
-            <div class="nav-menu">
-                <a href="{% url 'home' %}">Inicio</a>
-                
-                {% if user.is_authenticated %}
-                    <!-- Menú para usuarios logueados -->
-                    <a href="{% url 'dashboard' %}">Dashboard</a>
-                    <a href="{% url 'portfolio_public' user.username %}">Mi Perfil</a>
+            <nav class="hidden md:flex flex-1 justify-center gap-8">
+                <a class="text-text-main/80 hover:text-primary dark:text-white/80 dark:hover:text-primary text-sm font-medium transition-colors" href="{% url 'home' %}">Inicio</a>
+                <a class="text-text-main/80 hover:text-primary dark:text-white/80 dark:hover:text-primary text-sm font-medium transition-colors" href="{% url 'core:search_portfolios' %}">Portafolios</a>
+                <a class="text-text-main/80 hover:text-primary dark:text-white/80 dark:hover:text-primary text-sm font-medium transition-colors" href="{% url 'core:search_projects' %}">Proyectos</a>
+                <a class="text-text-main/80 hover:text-primary dark:text-white/80 dark:hover:text-primary text-sm font-medium transition-colors" href="{% url 'contact:contact' %}">Contáctame</a>
+            </nav>
 
-                {% endif %}
-                <!-- Menú para visitantes -->
-                    <a href="{% url 'search_portfolios' %}">Portafolios</a>
-                    <a href="{%url 'search_projects' %}">Proyectos</a>
-                    <a href="{%url 'contact' %}">Contáctame</a>                <!-- Botón Login/Logout -->
+            <div class="flex items-center gap-3">
+                <!-- Dark mode toggle (simple) -->
+                <button id="theme-toggle" class="inline-flex items-center ml-2 justify-center h-7 px-2 border rounded-lg text-text-main/80 dark:text-white/80 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+                    <span class="material-symbols-outlined">dark_mode</span>
+                </button>
+
                 {% if user.is_authenticated %}
-                    <a href="{% url 'logout'%}" class="logout-btn">Cerrar Sesión</a>
+                    <a href="{% url 'accounts:dashboard' %}" class="hidden sm:inline-flex items-center justify-center h-8 px-3 bg-transparent border border-[#273449]/20 dark:border-white/20 text-text-main dark:text-white text-sm font-bold rounded-lg transition-colors">Dashboard</a>
+                    <a href="{% url 'portfolio_public' user.username %}" class="hidden sm:inline-flex items-center justify-center h-8 px-3 bg-transparent border border-[#273449]/20 dark:border-white/20 text-text-main dark:text-white text-sm font-bold rounded-lg transition-colors">Mi Perfil</a>
+                    <a href="{% url 'accounts:logout' %}" class="ml-2 inline-flex items-center justify-center h-8 px-3 bg-primary text-[#151811] text-sm font-bold rounded-lg shadow-sm">Cerrar Sesión</a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="login-btn">Iniciar Sesión</a>
-                    <a href="{% url 'register' %}" class="login-btn">Regístrate</a>
-                    
+                    <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center h-8 px-3 bg-transparent border border-[#273449]/20 dark:border-white/20 text-text-main dark:text-white text-sm font-bold rounded-lg transition-colors">Iniciar Sesión</a>
+                    <a href="{% url 'accounts:register' %}" class="ml-2 inline-flex items-center justify-center h-8 px-3 bg-primary text-[#151811] text-sm font-bold rounded-lg shadow-sm">Regístrate</a>
                 {% endif %}
-            </div>
 
-            <!-- Botón para móviles -->
-            <div class="menu-toggle">
-                <span></span>
-                <span></span>
-                <span></span>
+                <!-- Mobile menu button -->
+                <button id="menu-toggle" class="ml-2 md:hidden inline-flex flex-col justify-between w-8 h-6 dark:text-white">
+                    <span class="block h-0.5 bg-text-main dark:bg-white"></span>
+                    <span class="block h-0.5 bg-text-main dark:bg-white"></span>
+                    <span class="block h-0.5 bg-text-main dark:bg-white"></span>
+                </button>
             </div>
         </div>
-    </nav>
 
-    <!-- Contenido Principal -->
-    <main class="main-content">
-        {% block content %}
-        <!-- El contenido específico de cada página va aquí -->
-        {% endblock %}
+        <!-- Mobile nav -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-100 dark:bg-gray-900 border-t border-[#273449]/6 ">
+            <div class="px-4 py-3 flex flex-col gap-2 dark:text-white">
+                <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'home' %}">Inicio</a>
+                <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'core:search_portfolios' %}">Portafolios</a>
+                <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'core:search_projects' %}">Proyectos</a>
+                <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'contact:contact' %}">Contáctame</a>
+                {% if user.is_authenticated %}
+                    <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'accounts:dashboard' %}">Dashboard</a>
+                    <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'portfolio_public' user.username %}">Mi Perfil</a>
+                    <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'accounts:login' %}">Iniciar Sesión</a>
+                    <a class="block py-2 text-text-main/90 dark:text-white" href="{% url 'accounts:register' %}">Regístrate</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex-1 w-full">
+        <div class="px-4 md:px-10 mx-auto max-w-7xl ">
+            {% block content %}
+            <!-- Contenido específico de cada página -->
+            {% endblock %}
+
+        </div>
     </main>
 
-    <!-- Pie de Página -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2025 MiPortfolio. Todos los derechos reservados.</p>
-            <a href="{%url 'contact' %}" class="footer-link" title="Ir a la página de contacto">Contáctame</a>
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-900/90 backdrop-blur-md border-b border-[#273449]/10 pt-10 pb-8">
+        <div class="mx-auto max-w-7xl px-4 md:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1 flex flex-col gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-text-main">
+                            <span class="material-symbols-outlined !text-[20px]">terminal</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-text-main dark:text-white">MiPortfolio</h3>
+                    </div>
+                    <p class="text-text-main/60 dark:text-white/60 text-sm">Empowering developers to build their presence and connect with opportunities worldwide.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-text-main dark:text-white mb-4">Plataforma</h4>
+                    <ul class="flex flex-col gap-2 text-sm text-text-main/70 dark:text-white/70">
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'core:search_portfolios' %}">Explorar portafolios</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'core:search_projects' %}">Mostrar proyectos</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Bolsa de trabajo</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Precios</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-text-main dark:text-white mb-4">Comunidad</h4>
+                    <ul class="flex flex-col gap-2 text-sm text-text-main/70 dark:text-white/70">
+                        <li><a class="hover:text-primary transition-colors" href="#">Blog</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Discord</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Hackathons</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Guías</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-text-main dark:text-white mb-4">Legal</h4>
+                    <ul class="flex flex-col gap-2 text-sm text-text-main/70 dark:text-white/70">
+                        <li><a class="hover:text-primary transition-colors" href="#">Política de privacidad</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Términos</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-100 dark:border-white/5 gap-4">
+                <p class="text-xs text-text-main/50 dark:text-white/40">© 2025 MiPortfolio. Todos los derechos reservados.</p>
+                <div class="flex gap-4">
+                    <a class="text-text-main/40 hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-lg">public</span></a>
+                    <a class="text-text-main/40 hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-lg">alternate_email</span></a>
+                    <a class="text-text-main/40 hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-lg">rss_feed</span></a>
+                </div>
+            </div>
         </div>
     </footer>
 
-    <!-- JavaScript -->
-    <script src="{% static 'js/main.js' %}"></script>
+</div>
+
+<!-- Small JS: mobile menu + dark mode toggle -->
+<script src="{% static 'js/main.js' %}"></script>
+
 </body>
 </html>

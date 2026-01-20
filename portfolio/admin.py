@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
-from .models import UserProfile, SocialNetwork, Skill, Project
-
+from .models import UserProfile
+from socials.models import SocialNetwork
+from skills.models import Skill
+from projects.models import Project
 # Admin Inline para UserProfile
 class UserProfileInline(admin.StackedInline):
     model = UserProfile

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Iniciar Sesión {% endblock %}
+
+{% block content %}
+<section class="flex-grow flex flex-col items-center justify-center p-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    
+    <div class="absolute inset-0 z-0 pointer-events-none opacity-40">
+        <div class="absolute top-[-10%] left-[-5%] w-[300px] h-[300px] bg-brand-lime/20 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-5%] w-[300px] h-[300px] bg-brand-navy/10 dark:bg-brand-navy/30 rounded-full blur-[100px]"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-[480px]">
+        <div class="bg-gray-50 dark:bg-gray-800 border border-transparent hover:border-primary/50 transition-all duration-300 hover:shadow-lg rounded-2xl shadow-card border border-white/50 dark:border-[#353d2d] overflow-hidden p-8 md:p-10">
+            
+            <div class="text-center mb-8">
+                <h1 class="text-brand-navy dark:text-white text-[28px] font-bold leading-tight tracking-tight mb-2">
+                    Iniciar Sesión
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">
+                    Accede a tu portafolio de desarrollador
+                </p>
+            </div>
+
+            <form method="POST" class="flex flex-col gap-5">
+                {% csrf_token %}
+                
+                {% if error %}
+                <div class="p-3 rounded-lg bg-red-100 dark:bg-red-900/50 border border-red-300 dark:border-red-700 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-red-500 text-xl">error</span>
+                    <p class="text-red-700 dark:text-red-300 text-sm pt-[2px] font-medium">
+                        {{ error }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="id_username">
+                        Usuario
+                    </label>
+                    <div class="relative group">
+                        <input type="text" name="username" id="id_username" 
+                               class="form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-14 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" 
+                               placeholder="Nombre de usuario o Email" required>
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 text-input-placeholder dark:text-[#586348] pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined text-[20px]">person</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="id_password">
+                            Contraseña
+                        </label>
+                        <a class="text-sm font-medium text-gray-500 hover:text-brand-lime dark:text-gray-400 dark:hover:text-primary transition-colors" href="{% url 'contact:contact' %}">
+                            ¿Olvidaste tu contraseña?, contactanos.
+                        </a>
+                    </div>
+                    
+                    <div class="relative group pw-field">
+                        <input type="password" name="password" id="id_password" 
+                               class="form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-14 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" 
+                               placeholder="••••••••" required>
+                               
+                        <button type="button"
+                                class="toggle-password absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-brand-navy dark:hover:text-white transition-colors"
+                                data-target="#id_password"
+                                aria-label="Mostrar contraseña"
+                                title="Mostrar contraseña">
+                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" 
+                        class="mt-2 w-full flex items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] font-bold leading-normal tracking-[0.015em] transition-all duration-200 active:scale-[0.99] shadow-sm hover:shadow-md">
+                    <span class="truncate">Iniciar Sesión</span>
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-gray-200 dark:border-[#3e4536] text-center">
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    ¿Aún no tienes cuenta? 
+                    <a class="font-bold text-brand-navy hover:text-brand-lime dark:text-white dark:hover:text-primary transition-colors" href="{% url 'accounts:register' %}">
+                        Registrarte
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<script>
+(function(){
+  // Inicializa iconos correctamente (visibility = oculto)
+  function setIcon(btn, showing) {
+    const span = btn.querySelector('span');
+    if (!span) return;
+    // Si está mostrando (showing = true), el icono debe ser visibility_off
+    span.textContent = showing ? 'visibility_off' : 'visibility';
+    btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+  }
+
+  document.querySelectorAll('.toggle-password').forEach(btn => {
+    const selector = btn.dataset.target;
+    if (!selector) return;
+    let input = document.querySelector(selector);
+    
+    if (!input) {
+      // Fallback para compatibilidad (usando el ID sin # si falla)
+      const maybeId = selector.replace('#','');
+      const alt = document.querySelector(`[name="${maybeId}"], #${maybeId}`);
+      if (alt) { input = alt; }
+      else return;
+    }
+
+    // Inicializar icono a 'visibility' (mostrando que se puede ver la contraseña)
+    setIcon(btn, false);
+
+    btn.addEventListener('click', function(e){
+      // alterna tipo
+      const isPassword = input.getAttribute('type') === 'password';
+      if (isPassword) {
+        input.setAttribute('type', 'text');
+        setIcon(btn, true);
+      } else {
+        input.setAttribute('type', 'password');
+        setIcon(btn, false);
+      }
+    });
+
+    // evita que el mousedown quite el foco del input
+    btn.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  });
+})();
+</script>
+{% endblock %}

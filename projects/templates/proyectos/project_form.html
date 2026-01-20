@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}{{ action }} Proyecto - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-grow w-full py-10 px-4 md:px-8 flex justify-center">
+    <div class="w-full max-w-[800px] bg-warm-gray dark:bg-navy/50 rounded-2xl shadow-sm p-6 md:p-10 border border-gray-100 dark:border-white/10">
+        
+        <div class="flex flex-col gap-2 mb-8 border-b border-navy/10 pb-6">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-3xl font-black text-navy dark:text-white tracking-tight mb-2">{{ action }} Proyecto</h1>
+                    <p class="text-navy/60 dark:text-gray-400 font-medium">
+                        {% if action == 'Crear' %}Agrega un nuevo proyecto a tu portfolio{% else %}Actualiza la información de tu proyecto{% endif %}
+                    </p>
+                </div>
+                <a class="hidden sm:flex items-center gap-1 text-sm font-bold text-navy/50 hover:text-red-500 transition-colors" href="{% url 'projects:project_list' %}">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                    Cancelar
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="w-full mb-6">
+            {% for message in messages %}
+            <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-primary/10 text-primary{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="flex flex-col gap-8">
+            {% csrf_token %}
+            
+            <div class="space-y-5">
+                <h3 class="text-sm font-bold text-navy/40 uppercase tracking-wider flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">info</span> Información Básica
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-5">
+                    <label class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-navy dark:text-white">{{ form.title.label }} *</span>
+                        {{ form.title|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy px-4 py-3 text-navy dark:text-white placeholder:text-navy/30 focus:ring-0 text-sm font-medium"|attr:"placeholder:Ej: Tablero de E-commerce" }}
+                        {% if form.title.errors %}<p class="text-red-500 text-xs mt-1">{{ form.title.errors }}</p>{% endif %}
+                    </label>
+                    
+                    <label class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-navy dark:text-white">{{ form.project_type.label }} *</span>
+                        {{ form.project_type|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy px-4 py-3 text-navy dark:text-white placeholder:text-navy/30 focus:ring-0 text-sm font-medium" }}
+                        {% if form.project_type.errors %}<p class="text-red-500 text-xs mt-1">{{ form.project_type.errors }}</p>{% endif %}
+                    </label>
+                </div>
+
+                <label class="flex flex-col gap-2">
+                    <span class="text-sm font-bold text-navy dark:text-white">{{ form.description.label }} *</span>
+                    {{ form.description|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy px-4 py-3 text-navy dark:text-white placeholder:text-navy/30 focus:ring-0 text-sm font-medium min-h-[120px] resize-y"|attr:"placeholder:Describe los desafíos técnicos, la solución implementada y los resultados..." }}
+                    {% if form.description.errors %}<p class="text-red-500 text-xs mt-1">{{ form.description.errors }}</p>{% endif %}
+                </label>
+            </div>
+
+            <div class="space-y-5">
+                <h3 class="text-sm font-bold text-navy/40 uppercase tracking-wider flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">image</span> Multimedia
+                </h3>
+
+                <div class="border-2 border-dashed border-navy/10 rounded-xl p-8 bg-white dark:bg-navy/80 hover:bg-white/50 dark:hover:bg-navy/70 transition-colors group flex flex-col items-center justify-center text-center">
+                    
+                    {% if project and project.image %}
+                    <p class="text-sm font-bold text-navy dark:text-white mb-3">Imagen actual:</p>
+                    <div class="w-24 h-24 mb-4 rounded-lg bg-cover bg-center shadow-md" style="background-image: url('{{ project.image.url }}');"></div>
+                    {% else %}
+                    <div class="bg-peach/30 dark:bg-peach/20 p-3 rounded-full mb-3 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-navy/60 dark:text-white/70 text-2xl">cloud_upload</span>
+                    </div>
+                    <p class="text-navy dark:text-white font-semibold text-sm">Arrastra y suelta tu imagen aquí</p>
+                    {% endif %}
+                    
+                    <p class="text-navy/40 dark:text-gray-400 text-xs mt-1">PNG, JPG hasta 5MB</p>
+                    
+                    <div class="mt-4 px-4 py-2 bg-white dark:bg-navy border border-border-subtle dark:border-white/10 rounded-lg text-xs font-bold text-navy dark:text-white hover:bg-gray-50 transition-colors shadow-sm">
+                        {{ form.image }}
+                    </div>
+
+                    {% if form.image.errors %}<p class="text-red-500 text-xs mt-1">{{ form.image.errors }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <h3 class="text-sm font-bold text-navy/40 uppercase tracking-wider flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">code_blocks</span> Detalles Técnicos y Enlaces
+                </h3>
+                
+                <label class="flex flex-col gap-2">
+                    <span class="text-sm font-bold text-navy dark:text-white">{{ form.technologies.label }} *</span>
+                    <div class="w-full rounded-lg border border-border-subtle bg-white dark:bg-navy px-3 py-2 min-h-[50px] flex flex-wrap gap-2 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+                         {{ form.technologies|add_class:"border-none bg-transparent focus:ring-0 text-sm p-1 flex-1 min-w-[120px] placeholder:text-navy/30 dark:text-white"|attr:"placeholder:Separa las tecnologías con comas. Ej: Python, Django, React" }}
+                    </div>
+                    {% if form.technologies.errors %}<p class="text-red-500 text-xs mt-1">{{ form.technologies.errors }}</p>{% endif %}
+                </label>
+
+                <div class="grid md:grid-cols-2 gap-5">
+                    <label class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-navy dark:text-white">{{ form.repository.label }}</span>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-navy/30 dark:text-gray-400">
+                                <span class="material-symbols-outlined text-[20px]">link</span>
+                            </span>
+                            {{ form.repository|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy pl-10 pr-4 py-3 text-navy dark:text-white placeholder:text-navy/30 focus:ring-0 text-sm font-medium"|attr:"placeholder:https://github.com/..." }}
+                            <small class="text-navy/50 dark:text-gray-400 text-xs mt-1 block">Enlace al código fuente.</small>
+                        </div>
+                    </label>
+                    
+                    <label class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-navy dark:text-white">{{ form.link.label }}</span>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-navy/30 dark:text-gray-400">
+                                <span class="material-symbols-outlined text-[20px]">public</span>
+                            </span>
+                            {{ form.link|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy pl-10 pr-4 py-3 text-navy dark:text-white placeholder:text-navy/30 focus:ring-0 text-sm font-medium"|attr:"placeholder:https://mi-proyecto.com" }}
+                            <small class="text-navy/50 dark:text-gray-400 text-xs mt-1 block">Enlace a la versión en vivo.</small>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-5">
+                    <label class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-navy dark:text-white">{{ form.start_date.label }}</span>
+                        {{ form.start_date|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy px-4 py-3 text-navy dark:text-white focus:ring-0 text-sm font-medium" }}
+                    </label>
+                    <label class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-navy dark:text-white">{{ form.end_date.label }}</span>
+                        {{ form.end_date|add_class:"form-input-custom w-full rounded-lg border-border-subtle bg-white dark:bg-navy px-4 py-3 text-navy dark:text-white focus:ring-0 text-sm font-medium" }}
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-navy/10 dark:border-white/10 space-y-6">
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-sm font-bold text-navy dark:text-white">Proyecto Público</span>
+                        <span class="text-xs text-navy/50 dark:text-gray-400">Visible para todos los visitantes del portafolio.</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        {{ form.is_public|add_class:"toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 checked:right-0 checked:border-primary peer"|attr:"id:is_public" }}
+                        <label class="toggle-label block overflow-hidden h-6 w-12 rounded-full bg-gray-300 cursor-pointer peer-checked:bg-primary" for="is_public"></label>
+                    </label>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-sm font-bold text-navy dark:text-white">Proyecto Destacado</span>
+                        <span class="text-xs text-navy/50 dark:text-gray-400">Se mostrará en la parte superior de tu portfolio.</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        {{ form.featured|add_class:"toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 checked:right-0 checked:border-primary peer"|attr:"id:featured" }}
+                        <label class="toggle-label block overflow-hidden h-6 w-12 rounded-full bg-gray-300 cursor-pointer peer-checked:bg-primary" for="featured"></label>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row gap-4 pt-4 border-t border-navy/10 dark:border-white/10">
+                <a href="{% url 'projects:project_list' %}"
+                    class="flex-1 sm:flex-none py-3 px-6 rounded-lg border border-navy/10 bg-white dark:bg-navy text-navy dark:text-white font-bold text-sm hover:bg-gray-50 dark:hover:bg-navy/70 transition-colors flex justify-center items-center">
+                    Cancelar
+                </a>
+                <button class="flex-1 py-3 px-6 rounded-lg bg-primary text-navy font-bold text-sm shadow-md shadow-primary/20 hover:bg-opacity-90 transition-all flex justify-center items-center gap-2" type="submit">
+                    <span class="material-symbols-outlined text-[20px]">save</span>
+                    Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<style>
+/* Estilos para el input checkbox */
+.toggle-checkbox {
+    /* La lógica JS de tu referencia maneja la transición de left/right */
+    /* Lo mantenemos oculto visualmente pero accesible */
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+/* El label actúa como el contenedor del switch */
+.toggle-label {
+    position: relative;
+    width: 48px; /* Ancho total del switch */
+    height: 24px; /* Alto total del switch */
+    border-radius: 9999px; /* rounded-full */
+}
+
+/* El pseudo-elemento es el "pulgar" o la bolita */
+.toggle-label:after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px; /* Tamaño de la bolita */
+    height: 20px;
+    border-radius: 9999px;
+    background-color: white;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    transition: transform 0.3s ease;
+}
+
+/* Estado checked */
+.toggle-checkbox:checked + .toggle-label {
+    background-color: #84CC16; /* Color primario */
+}
+
+/* Mover la bolita a la derecha cuando está checked */
+.toggle-checkbox:checked + .toggle-label:after {
+    transform: translateX(24px); /* 48px (ancho) - 20px (bolita) - 4px (padding total) = 24px */
+}
+
+/* Estilos para los inputs estándar y select para mantener el look and feel */
+.form-input-custom {
+    /* Combinación de los estilos de la referencia */
+    background-color: white;
+    border-color: #E5E7EB;
+    border-width: 1px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    color: #273449;
+    border-radius: 0.5rem; /* rounded-lg */
+}
+.form-input-custom:focus {
+    border-color: #84CC16; /* Primary Lime */
+    box-shadow: 0 0 0 1px #84CC16;
+}
+</style>
+{% endblock %}

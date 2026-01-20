@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eliminar {{ social.get_platform_display }} - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-grow flex justify-center items-center py-10 px-4 dark:bg-background-dark">
+    <div class="flex flex-col gap-6 max-w-lg w-full bg-background-light dark:bg-zinc-800 p-8 rounded-xl shadow-md border border-gray-200 dark:border-white/10">
+        
+        <div class="flex justify-center">
+            <div class="flex items-center justify-center size-16 bg-red-100 dark:bg-red-900/50 rounded-full">
+                <span class="material-symbols-outlined text-4xl text-primary">warning</span>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <h1 class="text-text-main dark:text-slate-200 text-2xl font-bold leading-tight tracking-tight">
+                Eliminar Red Social
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 text-base font-normal leading-normal mt-2">
+                ¿Estás seguro de que deseas eliminar permanentemente la conexión a **{{ social.get_platform_display }}** ({{ social.username|default:social.url }})? 
+                Esta acción <strong class="text-primary">no se puede deshacer</strong>.
+            </p>
+        </div>
+        
+        <form method="post" class="flex flex-col sm:flex-row gap-3 justify-center">
+            {% csrf_token %}
+            
+            <a href="{% url 'socials:social_list' %}"
+               class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-transparent border border-gray-300 dark:border-gray-600 text-text-main dark:text-slate-200 text-base font-bold leading-normal tracking-[0.015em] grow hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <span class="truncate">Cancelar</span>
+            </a>
+            
+            <button type="submit" 
+                    class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] grow hover:bg-red-700 transition-colors">
+                <span class="truncate">Sí, Eliminar</span>
+            </button>
+        </form>
+        
+    </div>
+</main>
+{% endblock %}

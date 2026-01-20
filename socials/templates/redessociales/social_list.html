@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Redes Sociales - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-grow w-full max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-8">
+        
+        <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-200 dark:border-white/10 pb-4">
+            <h1 class="text-navy-blue dark:text-white text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">Mis Redes Sociales</h1>
+            <a href="{% url 'socials:social_create' %}" 
+               class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-white dark:bg-gray-800 text-black dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primarytransition-colors shadow-md">
+                <span class="truncate">➕ Agregar</span>
+            </a>
+        </div>
+
+        {% if messages %}
+        <div class="w-full">
+            {% for message in messages %}
+            <div class="p-3 rounded-lg mb-2 {% if message.tags == 'success' %}bg-lime-green/10 dark:text-white text-lime-green{% else %}bg-red-100 dk text-red-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if socials %}
+        <div class="flex flex-col gap-3">
+            {% for s in socials %}
+            <div class="flex items-center gap-4 bg-white dark:bg-gray-800 px-4 py-3 min-h-[72px] justify-between rounded-lg border border-gray-200 dark:border-zinc-700 shadow-sm hover:shadow-lg transition-shadow dark:text-white">
+                
+                <div class="flex items-center gap-4">
+                    <div class="text-navy-blue dark:text-white flex items-center justify-center rounded-lg bg-gray-100 dark:bg-zinc-700 shrink-0 size-12">
+                        <span class="material-symbols-outlined">link</span>
+                    </div>
+                    
+                    <div class="flex flex-col justify-center">
+                        <p class="text-navy-blue dark:text-white text-base font-medium leading-normal line-clamp-1">{{ s.get_platform_display }}</p>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal line-clamp-2">{{ s.username|default:s.url }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                    <a href="{% url 'socials:social_edit' s.id %}" 
+                       class="text-lime-green text-sm font-bold leading-normal hover:underline transition-colors">
+                        Editar
+                    </a>
+                    <a href="{% url 'socials:social_delete' s.id %}" 
+                       class="text-destructive-red text-sm font-bold leading-normal hover:underline transition-colors">
+                        Eliminar
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <div class="flex flex-col p-4 mt-8 dark:text-white">
+            <div class="flex flex-col items-center gap-6 rounded-lg border-2 border-dashed border-gray-300 dark:border-zinc-700 bg-white dark:bg-gray-800 px-6 py-14 shadow-inner">
+                <div class="flex max-w-[480px] flex-col items-center gap-2">
+                    <p class="text-navy-blue dark:text-slate-200 text-lg font-bold leading-tight tracking-[-0.015em] text-center">Aún no has agregado ninguna red social</p>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm font-normal leading-normal text-center">¡Haz clic en 'Agregar' para empezar a conectar tus perfiles!</p>
+                </div>
+                <a href="{% url 'socials:social_create' %}"
+                   class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-lime-green/90 transition-colors">
+                    <span class="truncate">Agregar Perfil</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Habilidades - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-6xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-8">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+            <div class="flex flex-col gap-2">
+                <h1 class="text-3xl font-bold text-text-main dark:text-slate-200">Mis Habilidades</h1>
+                <p class="text-base text-text-body dark:text-slate-400">Administra tus habilidades para mostrarlas en tu portafolio.</p>
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <a href="{% url 'skills:skill_manage' %}"
+                   class="flex-1 sm:flex-none flex items-center justify-center gap-2 h-10 px-4 text-sm font-bold bg-white dark:bg-zinc-800 text-text-main dark:text-slate-200 border border-gray-300 dark:border-zinc-700 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-700 transition-colors">
+                    <span class="material-symbols-outlined">upload</span>
+                    <span>Agregar Múltiples</span>
+                </a>
+                <a href="{% url 'skills:skill_create' %}"
+                   class="flex-1 sm:flex-none flex items-center justify-center gap-2 h-10 px-4 text-sm font-bold bg-primary text-white rounded-lg hover:bg-[#76b814] transition-colors shadow-md shadow-primary/20">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>Nueva Habilidad</span>
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="w-full">
+            {% for message in messages %}
+            <div class="p-3 rounded-lg mb-2 {% if message.tags == 'success' %}bg-primary/10 text-primary{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if skills %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for skill in skills %}
+            <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-md p-6 flex flex-col justify-between border border-gray-100 dark:border-zinc-700 hover:shadow-xl transition-shadow">
+                
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-lg font-bold text-text-main dark:text-slate-200">{{ skill.name }}</h3>
+                    
+                    {% if skill.description %}
+                    <p class="text-sm text-text-body dark:text-slate-400 line-clamp-3">{{ skill.description }}</p>
+                    {% else %}
+                    <p class="text-sm text-text-body/60 dark:text-slate-500 italic">Sin descripción.</p>
+                    {% endif %}
+                </div>
+                
+                <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 dark:border-zinc-700">
+                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Orden: {{ skill.order }}
+                    </span>
+                    
+                    <div class="flex items-center gap-2">
+                        <a href="{% url 'skills:skill_edit' skill.id %}" 
+                           class="flex items-center justify-center size-8 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-700 text-primary transition-colors"
+                           title="Editar">
+                            <span class="material-symbols-outlined text-xl">edit</span>
+                        </a>
+                        <a href="{% url 'skills:skill_delete' skill.id %}" 
+                           class="flex items-center justify-center size-8 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-700 text-red-500 transition-colors"
+                           title="Eliminar">
+                            <span class="material-symbols-outlined text-xl">delete</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-8 text-center border-t border-gray-300 dark:border-zinc-700 pt-4">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                Total: <strong class="text-text-main dark:text-white">{{ skills.count }}</strong> habilidad{{ skills.count|pluralize }}
+            </p>
+        </div>
+
+        {% else %}
+        <div class="mt-8 flex flex-col items-center justify-center gap-4 text-center bg-[#FFD5AA]/30 dark:bg-[#FFD5AA]/10 p-8 rounded-lg border border-[#FFD5AA]/40 dark:border-white/10">
+            <span class="material-symbols-outlined text-4xl text-[#b37424] dark:text-[#FFD5AA]">lightbulb</span>
+            <p class="max-w-md text-base text-text-main dark:text-slate-300">
+                ¡Aún no has agregado ninguna habilidad! Utiliza los botones de arriba para empezar a construir tu portafolio.
+            </p>
+            <div class="flex gap-4 mt-2">
+                 <a href="{% url 'skills:skill_create' %}"
+                   class="flex items-center justify-center gap-2 h-10 px-4 text-sm font-bold bg-primary text-white rounded-lg hover:bg-[#76b814] transition-colors">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>Agregar Habilidad</span>
+                </a>
+                <a href="{% url 'skills:skill_manage' %}"
+                   class="flex items-center justify-center gap-2 h-10 px-4 text-sm font-bold bg-white dark:bg-zinc-800 text-text-main dark:text-slate-200 border border-gray-300 dark:border-zinc-700 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-700 transition-colors">
+                    <span class="material-symbols-outlined">upload</span>
+                    <span>Carga Múltiple</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

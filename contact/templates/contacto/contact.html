@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Contáctame - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-10 py-12 flex items-center justify-center">
+    <div class="w-full max-w-3xl bg-background-light dark:bg-gray-800 rounded-3xl p-8 md:p-12 shadow-xl border border-slate-100 dark:border-white/10">
+        
+        <div class="flex flex-col items-center text-center mb-10">
+            <div class="size-12 rounded-full bg-navy/5 dark:bg-white/10 flex items-center justify-center text-navy dark:text-white mb-4">
+                <span class="material-symbols-outlined text-[28px]">mail</span>
+            </div>
+            <h1 class="text-navy dark:text-white text-3xl md:text-4xl font-black tracking-tight mb-3">Contáctame</h1>
+            <p class="text-navy-light dark:text-gray-400 text-lg font-normal max-w-lg">
+                ¿Tienes una idea o proyecto en mente? Completa el formulario y te responderé a la brevedad.
+            </p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-3 rounded-lg {% if message.tags == 'success' %}bg-primary/10 text-primary{% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" novalidate class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-navy dark:text-white ml-1" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                    <div class="relative group">
+                        {{ form.name|add_class:"block w-full px-4 py-3.5 bg-white dark:bg-gray-900 border border-slate-200 dark:border-navy-light rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all font-medium"|attr:"placeholder:Tu nombre completo" }}
+                        {% if form.name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.name.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-navy dark:text-white ml-1" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    <div class="relative group">
+                        {{ form.email|add_class:"block w-full px-4 py-3.5 bg-white dark:bg-gray-900 border border-slate-200 dark:border-navy-light rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all font-medium"|attr:"placeholder:nombre@ejemplo.com" }}
+                        {% if form.email.errors %}<p class="text-red-500 text-xs mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-navy dark:text-white ml-1" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                    <div class="relative group">
+                        {{ form.phone|add_class:"block w-full px-4 py-3.5 bg-white dark:bg-gray-900 border border-slate-200 dark:border-navy-light rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all font-medium"|attr:"placeholder:+34 123 456 789" }}
+                        {% if form.phone.errors %}<p class="text-red-500 text-xs mt-1">{{ form.phone.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-navy dark:text-white ml-1" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+                    <div class="relative group">
+                        {{ form.subject|add_class:"block w-full px-4 py-3.5 bg-white dark:bg-gray-900 border border-slate-200 dark:border-navy-light rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all font-medium"|attr:"placeholder:¿Sobre qué quieres hablar?" }}
+                        {% if form.subject.errors %}<p class="text-red-500 text-xs mt-1">{{ form.subject.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="space-y-2">
+                <label class="text-sm font-bold text-navy dark:text-white ml-1" for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                <div class="relative group">
+                    {{ form.message|add_class:"block w-full px-4 py-3.5 bg-white dark:bg-gray-900 border border-slate-200 dark:border-navy-light rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all resize-none font-medium"|attr:"placeholder:Describe tu proyecto o pregunta aquí..."|attr:"rows:5" }}
+                    {% if form.message.errors %}<p class="text-red-500 text-xs mt-1">{{ form.message.errors|striptags }}</p>{% endif %}
+                </div>
+            </div>
+            
+            <button type="submit" 
+                    class="w-full bg-primary hover:bg-lime-600 text-navy font-bold py-4 px-6 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] flex items-center justify-center gap-2 group mt-4">
+                <span>Enviar mensaje</span>
+              
+            </button>
+            
+            <div class="mt-4 text-center">
+                <p class="text-sm text-gray-400 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-peach icon-filled">info</span>
+                    Responderé a tu mensaje en menos de 24 horas.
+                </p>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

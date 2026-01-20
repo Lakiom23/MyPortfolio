@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agregar Múltiples Habilidades - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-8">
+        
+        <div class="flex flex-col gap-2">
+            <h1 class="text-3xl font-bold text-text-main dark:text-slate-200">Agregar Múltiples Habilidades</h1>
+            <p class="text-base text-text-body dark:text-slate-400">Añade varias habilidades a la vez pegando una lista, una habilidad por línea.</p>
+            <a href="{% url 'skills:skill_list' %}" class="mt-2 text-primary hover:underline text-sm font-bold flex items-center gap-1 w-fit">
+                ← Volver a Mis Habilidades
+            </a>
+        </div>
+
+        {% if messages %}
+        <div class="w-full">
+            {% for message in messages %}
+            {% if message.tags == 'success' %}
+            <div class="flex items-center gap-3 bg-emerald-100 dark:bg-emerald-900/30 p-4 rounded-lg">
+                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400">check_circle</span>
+                <p class="text-sm text-emerald-800 dark:text-emerald-300">{{ message }}</p>
+            </div>
+            {% elif message.tags == 'warning' %}
+            <div class="flex items-center gap-3 bg-yellow-100 dark:bg-yellow-900/30 p-4 rounded-lg">
+                <span class="material-symbols-outlined text-yellow-600 dark:text-yellow-400">warning</span>
+                <p class="text-sm text-yellow-800 dark:text-yellow-300">{{ message }}</p>
+            </div>
+            {% else %}
+            <div class="flex items-center gap-3 bg-red-100 dark:bg-red-900/30 p-4 rounded-lg">
+                <span class="material-symbols-outlined text-red-600 dark:text-red-400">error</span>
+                <p class="text-sm text-red-800 dark:text-red-300">{{ message }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-md p-6 sm:p-8 border border-gray-100 dark:border-zinc-700">
+            <form method="POST" class="flex flex-col gap-6">
+                {% csrf_token %}
+                
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-text-main dark:text-slate-300" for="skills-textarea">Lista de Habilidades (una por línea) *</label>
+                    <textarea name="skills_text" id="skills-textarea"
+                              class="w-full min-h-[200px] rounded-lg border border-gray-300 dark:border-zinc-700 p-3 text-base text-text-main dark:text-slate-200 bg-white dark:bg-zinc-800 focus:ring-2 focus:ring-[#84CC16] focus:border-[#84CC16] transition-colors resize-y"
+                              placeholder="JavaScript
+React
+Node.js
+... (Una por línea)">{% if skills_text %}{{ skills_text }}{% endif %}</textarea>
+                    
+                    <small class="text-xs text-gray-500 dark:text-gray-400">
+                        Escribe cada habilidad en una línea separada. Las habilidades duplicadas no serán agregadas.
+                    </small>
+                </div>
+
+                <button type="submit"
+                        class="self-start flex items-center justify-center gap-2 h-12 px-6 text-base font-bold bg-primary text-white rounded-lg hover:bg-[#76b814] transition-colors shadow-md shadow-primary/20">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>Agregar Habilidades</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+            <div class="bg-gray-100 dark:bg-zinc-800/50 p-6 rounded-lg border border-gray-200 dark:border-zinc-700">
+                <h3 class="text-lg font-bold text-text-main dark:text-slate-200 mb-3">Formato Correcto</h3>
+                <p class="text-sm text-text-main dark:text-slate-400 mb-4">Introduce una habilidad por línea. No es necesario añadir comas ni otros separadores.</p>
+                <pre class="bg-white dark:bg-zinc-900 p-4 rounded-md text-sm text-gray-600 dark:text-gray-400 overflow-auto"><code>Python
+JavaScript
+React
+Django
+PostgreSQL</code></pre>
+            </div>
+
+            <div class="bg-[#FFD5AA]/30 dark:bg-[#FFD5AA]/10 p-6 rounded-lg border border-[#FFD5AA]/40 dark:border-zinc-700">
+                <h3 class="text-lg font-bold text-text-main dark:text-slate-200 mb-3">Consejos Útiles</h3>
+                <ul class="list-disc list-inside space-y-2 text-sm text-text-main dark:text-slate-400">
+                    <li>Puedes pegar directamente desde un editor de texto o una hoja de cálculo.</li>
+                    <li>Las líneas en blanco se ignorarán automáticamente.</li>
+                    <li>La descripción y el orden se pueden añadir después en la vista de edición individual.</li>
+                </ul>
+            </div>
+        </div>
+        
+        {% if user_skills %}
+        <div class="mt-4 border-t border-gray-300 dark:border-zinc-700 pt-6">
+            <h3 class="text-xl font-bold text-text-main dark:text-slate-200 mb-4">Habilidades Actuales ({{ skills_count }})</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for skill in user_skills %}
+                <span class="px-3 py-1 text-sm bg-gray-100 dark:bg-zinc-700 text-text-main dark:text-slate-200 rounded-full">{{ skill.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

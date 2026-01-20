@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - DevPort{% endblock %}
+
+{% block content %}
+<section class="flex-1 flex flex-col h-full overflow-y-auto  dark:bg-background-dark p-4 md:p-8 lg:px-12">
+    <div class="max-w-7xl mx-auto w-full flex flex-col gap-8">
+
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-1">
+                <h1 class="text-navy-muted dark:text-white text-3xl md:text-4xl font-black tracking-tight">
+                    Hola, {{ user.username }} 👋
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 text-base font-normal">
+                    Aquí tienes el resumen de tu actividad y enlaces rápidos.
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'accounts:profile_edit' %}"
+                   class="flex items-center justify-center gap-2 rounded-xl h-12 px-6 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-navy-muted dark:text-white text-sm font-bold hover:border-gray-300 dark:hover:border-primary/50 hover:shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                    <span>Editar Perfil</span>
+                </a>
+                <a href="{% url 'projects:project_create' %}"
+                   class="flex items-center justify-center gap-2 rounded-xl h-12 px-6 bg-primary text-white text-sm font-bold hover:bg-primary-dark shadow-lg shadow-primary/20 transition-all">
+                    <span class="material-symbols-outlined text-[20px]">add</span>
+                    <span>Nuevo Proyecto</span>
+                </a>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="w-full">
+            {% for message in messages %}
+            <div class="p-4 rounded-lg mb-3 {% if message.tags == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300{% else %}bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300{% endif %}" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft flex flex-col justify-between h-36 relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+                <div class="absolute top-0 right-0 p-4 opacity-70 text-primary">
+                    <span class="material-symbols-outlined text-[32px]">folder_open</span>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Proyectos Totales</p>
+                    <h3 class="text-navy-muted dark:text-white text-3xl font-black">{{ total_projects }}</h3>
+                </div>
+                <p class="text-gray-400 font-normal text-xs mt-2">Gestiona todos tus proyectos.</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft flex flex-col justify-between h-36 relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+                <div class="absolute top-0 right-0 p-4 opacity-70 text-primary">
+                    <span class="material-symbols-outlined text-[32px]">public</span>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Proyectos Públicos</p>
+                    <h3 class="text-navy-muted dark:text-white text-3xl font-black">{{ public_projects }}</h3>
+                </div>
+                <div class="flex items-center gap-1 text-primary text-sm font-bold">
+                    <span>
+                        {% if user.userprofile.is_portfolio_public %}Público{% else %}Privado{% endif %}
+                    </span>
+                    <span class="text-gray-400 font-normal text-xs ml-1">estado de portafolio</span>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft flex flex-col justify-between h-36 relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+                <div class="absolute top-0 right-0 p-4 opacity-70 text-primary">
+                    <span class="material-symbols-outlined text-[32px]">star</span>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Proyectos Destacados</p>
+                    <h3 class="text-navy-muted dark:text-white text-3xl font-black">{{ featured_projects }}</h3>
+                </div>
+                <p class="text-gray-400 font-normal text-xs mt-2">Máximo 3 para la página principal.</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft flex flex-col justify-between h-36 relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+                <div class="absolute top-0 right-0 p-4 opacity-70 text-primary">
+                    <span class="material-symbols-outlined text-[32px]">tune</span>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Habilidades Únicas</p>
+                    <h3 class="text-navy-muted dark:text-white text-3xl font-black">{{ total_skills }}</h3>
+                </div>
+                <div class="flex items-center gap-1 text-gray-400 text-sm font-medium">
+                    <a href="{% url 'skills:skill_list' %}" class="text-primary hover:underline font-bold text-xs">Gestionar habilidades</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-soft">
+            <div class="flex justify-between items-start mb-4 border-b border-gray-100 dark:border-white/10 pb-4">
+                <h2 class="text-navy-muted dark:text-white text-xl font-bold">Mi Perfil</h2>
+                <a href="{% url 'portfolio_public' user.username %}" target="_blank"
+                   class="text-primary text-sm font-bold hover:underline flex items-center gap-1">
+                    Ver Portafolio Público <span class="material-symbols-outlined text-sm">open_in_new</span>
+                </a>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
+                
+                <div class="flex gap-4 items-start flex-1 min-w-0">
+                    <div class="profile-image-container shrink-0">
+                        {% if user.userprofile.profile_image %}
+                        <img src="{{ user.userprofile.profile_image.url }}" alt="Foto de perfil" class="w-20 h-20 rounded-xl object-cover shadow-sm">
+                        {% else %}
+                        <div class="w-20 h-20 rounded-xl bg-gray-200 dark:bg-white/10 flex items-center justify-center text-3xl text-gray-500 dark:text-gray-400">
+                            👤
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="profile-info flex-1 space-y-1">
+                        <h3 class="text-lg font-bold text-navy-muted dark:text-white">{{ user.get_full_name|default:user.username }}</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                            {{ user.userprofile.title|default:"Desarrollador" }}
+                        </p>
+                        <p class="text-sm text-gray-500 dark:text-gray-500 line-clamp-2 pt-1">
+                            {{ user.userprofile.bio|default:"Completa tu biografía para que otros te conozcan mejor." }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center gap-2 pt-4 md:pt-0 shrink-0">
+                    <img id="dashboard-qr-img" src="{% url 'core:portfolio_qr' user.username %}?fmt=svg" alt="QR portafolio" class="w-28 h-28 border border-gray-200 rounded-lg p-1 bg-white bg-gray-900">
+                    <div class="flex gap-2 justify-center">
+                        <select id="dashboard-qr-format" class="pl-3 pr-8 px-2 py-2 border border-gray-300 dark:border-white/20 bg-white-card dark:bg-navy-muted text-navy-muted  text-xs rounded-lg focus:ring-primary focus:border-primary">
+                            <option value="svg">SVG</option>
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                        </select>
+                        <a id="dashboard-qr-download"
+                           class="flex items-center gap-1 bg-primary hover:bg-primary-dark text-[#151811] text-xs font-bold px-2.5 py-1 rounded-lg transition-colors shadow-sm"
+                           href="{% url 'core:portfolio_qr' user.username %}?fmt=svg&download=1"
+                           data-base-url="{% url 'core:portfolio_qr' user.username %}"
+                           target="_blank" rel="noopener">
+                            <span class="material-symbols-outlined text-sm">download</span> Descargar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-navy-muted dark:text-white text-xl font-bold">Proyectos Recientes</h2>
+                    <a class="text-primary text-sm font-bold hover:underline" href="{% url 'projects:project_list' %}">Ver todos ({{ total_projects }})</a>
+                </div>
+                
+                <div class="flex flex-col gap-4">
+                    {% if recent_projects %}
+                        {% for project in recent_projects|slice:":3" %}
+                        <article class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-soft border border-gray-100 dark:border-white/10 hover:border-primary/50 transition-all duration-300">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                
+                                <div class="w-full md:w-48 h-32 md:h-24 bg-gray-100 dark:bg-white/10 rounded-xl bg-cover bg-center shrink-0 flex items-center justify-center" 
+                                    {% if project.image %}
+                                        style="background-image: url('{{ project.image.url }}');"
+                                    {% endif %}>
+                                    {% if not project.image %}
+                                        <span class="material-symbols-outlined text-4xl text-gray-400 dark:text-gray-500 opacity-60">data_object</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex flex-col flex-1 justify-between gap-2">
+                                    <div>
+                                        <div class="flex justify-between items-start mb-1">
+                                            <h3 class="text-navy-muted dark:text-white text-lg font-bold">{{ project.title }}</h3>
+                                            <span class="px-2 py-0.5 text-xs font-bold rounded-md 
+                                                {% if project.featured %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300{% else %}bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400{% endif %}">
+                                                {% if project.featured %}⭐ Destacado{% else %}{{ project.get_project_type_display }}{% endif %}
+                                            </span>
+                                        </div>
+                                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed line-clamp-2">
+                                            {{ project.description|truncatewords:25 }}
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between mt-2">
+                                        <div class="flex gap-2">
+                                            {% for tech in project.get_technology_list|slice:":3" %}
+                                            <span class="px-2 py-0.5 bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-gray-400 text-xs font-medium rounded-full">{{ tech }}</span>
+                                            {% endfor %}
+                                        </div>
+                                        <a href="{% url 'projects:project_detail' project.id %}" 
+                                           class="text-navy-muted dark:text-white hover:text-primary font-bold text-sm flex items-center gap-1 transition-colors">
+                                            Ver Detalles <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    {% else %}
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-10 text-center border border-gray-100 dark:border-white/5 shadow-soft">
+                        <div class="text-4xl text-navy-muted/30 dark:text-white/30 mb-4">📁</div>
+                        <h4 class="text-lg font-bold text-navy-muted dark:text-white">No hay proyectos aún</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">Crea tu primer proyecto para mostrar tu trabajo.</p>
+                        <a href="{% url 'projects:project_create' %}" class="bg-primary hover:bg-primary-dark text-white text-sm font-bold px-4 py-2 rounded-lg transition-colors inline-flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">add</span> Crear Proyecto
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-navy-muted dark:text-white text-lg font-bold">Habilidades ({{ total_skills }})</h3>
+                        <a href="{% url 'skills:skill_list' %}" class="text-primary text-xs font-bold hover:bg-primary/10 p-1.5 rounded-lg transition-colors">
+                            <span class="material-symbols-outlined text-lg">edit</span>
+                        </a>
+                    </div>
+                    {% if my_skills %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in my_skills|slice:":10" %}
+                        <span class="px-3 py-1.5 bg-peach-pale/20 dark:bg-white/10 text-navy-muted dark:text-white text-sm font-semibold rounded-lg border border-peach-pale/30 dark:border-white/20">
+                            {{ skill.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">No has agregado ninguna habilidad.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-navy-muted dark:text-white text-lg font-bold">Redes Sociales</h3>
+                        <a href="{% url 'socials:social_list' %}" class="text-primary text-xs font-bold hover:bg-primary/10 p-1.5 rounded-lg transition-colors">
+                            <span class="material-symbols-outlined text-lg">settings</span>
+                        </a>
+                    </div>
+                    {% if my_socials %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for s in my_socials %}
+                        <a href="{{ s.url }}" target="_blank" class="bg-white px-3 py-1.5 bg-gray-100 dark:bg-white/5 text-navy-muted dark:text-white text-sm font-medium rounded-lg border border-gray-100 dark:border-white/10 hover:bg-primary/20 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base">link</span> {{ s.get_platform_display }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">Conecta tus perfiles sociales.</p>
+                         <a href="{% url 'socials:social_create' %}" class="bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 text-navy-muted dark:text-white text-sm font-bold px-4 py-2 rounded-lg transition-colors inline-flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">add</span> Agregar redes
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+<script>
+// El script para actualizar la URL de descarga del QR se mantiene igual y está correctamente adaptado.
+document.addEventListener('DOMContentLoaded', function(){
+    const fmtSelect = document.getElementById('dashboard-qr-format');
+    const downloadLink = document.getElementById('dashboard-qr-download');
+    const qrImg = document.getElementById('dashboard-qr-img');
+    if (!downloadLink) return;
+
+    const baseUrl = downloadLink.dataset.baseUrl || `{% url 'core:portfolio_qr' user.username %}`;
+
+    function buildPreviewUrl(fmt){
+        return baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + 'fmt=' + encodeURIComponent(fmt || 'svg');
+    }
+    function buildDownloadUrl(fmt){
+        return baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + 'fmt=' + encodeURIComponent(fmt || 'svg') + '&download=1';
+    }
+
+    // actualizar preview y href cuando cambie formato
+    if (fmtSelect){
+        fmtSelect.addEventListener('change', function(){
+            const fmt = fmtSelect.value || 'svg';
+            if (qrImg) qrImg.src = buildPreviewUrl(fmt);
+            downloadLink.href = buildDownloadUrl(fmt);
+        });
+    }
+});
+</script>

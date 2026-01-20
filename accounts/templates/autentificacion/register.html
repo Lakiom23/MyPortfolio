@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}  {# <--- ¡Asegúrate de agregar esta línea! #}
+
+{% block title %}Registro - MiPortfolio{% endblock %}
+
+{% block content %}
+...
+<section class="flex-grow flex flex-col items-center justify-center p-4 sm:px-6 lg:px-8 relative overflow-hidden py-12">
+    
+    <div class="absolute inset-0 z-0 pointer-events-none opacity-40">
+        <div class="absolute top-[-10%] left-[-5%] w-[300px] h-[300px] bg-brand-lime/20 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-5%] w-[300px] h-[300px] bg-brand-navy/10 dark:bg-brand-navy/30 rounded-full blur-[100px]"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-[520px]">
+        <div class="bg-gray-50 dark:bg-gray-800 border border-transparent hover:border-primary/50  rounded-2xl shadow-card border border-white/50 dark:border-[#353d2d] overflow-hidden p-8 md:p-10">
+            
+            <div class="text-center mb-8">
+                <h1 class="text-brand-navy dark:text-white text-[28px] font-bold leading-tight tracking-tight mb-2">
+                    Crear Cuenta
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">
+                    Únete y muestra tu trabajo al mundo
+                </p>
+            </div>
+
+            <div class="mb-6 p-3 rounded-lg bg-brand-peach/30 dark:bg-brand-peach/10 border border-brand-peach/40 dark:border-brand-peach/20 flex items-start gap-3">
+                <span class="material-symbols-outlined text-orange-600 dark:text-yellow-400 text-xl">info</span>
+                <p class="text-orange-900 dark:text-yellow-300 text-sm pt-[2px] font-medium">
+                    La contraseña debe incluir al menos 8 caracteres y no debe ser demasiado común.
+                </p>
+            </div>
+
+            <form method="POST" class="flex flex-col gap-5">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="p-3 rounded-lg bg-red-100 dark:bg-red-900/50 border border-red-300 dark:border-red-700 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-red-500 text-xl">error</span>
+                    <ul class="text-red-700 dark:text-red-300 text-sm pt-[2px] font-medium list-disc pl-5">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="{{ form.username.id_for_label }}">
+                        {{ form.username.label }}
+                    </label>
+                    <div class="relative group">
+                        {{ form.username|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border  border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 text-input-placeholder dark:text-[#586348] pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined text-[20px]">alternate_email</span>
+                        </div>
+                    </div>
+                    {% if form.username.errors %}<p class="text-red-500 text-xs mt-1">{{ form.username.errors.as_text|cut:"* " }}</p>{% endif %}
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-5">
+                    <div class="flex flex-col gap-2 w-full">
+                        <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="{{ form.first_name.id_for_label }}">
+                            {{ form.first_name.label }}
+                        </label>
+                        <div class="relative group">
+                            {{ form.first_name|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536]  border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                        </div>
+                        {% if form.first_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.first_name.errors.as_text|cut:"* " }}</p>{% endif %}
+                    </div>
+                    
+                    <div class="flex flex-col gap-2 w-full">
+                        <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="{{ form.last_name.id_for_label }}">
+                            {{ form.last_name.label }}
+                        </label>
+                        <div class="relative group">
+                            {{ form.last_name|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536]  border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                        </div>
+                        {% if form.last_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.last_name.errors.as_text|cut:"* " }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="{{ form.email.id_for_label }}">
+                        {{ form.email.label }}
+                    </label>
+                    <div class="relative group">
+                        {{ form.email|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536] border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 text-input-placeholder dark:text-[#586348] pointer-events-none opacity-0 group-focus-within:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined text-[20px]">mail</span>
+                        </div>
+                    </div>
+                    {% if form.email.errors %}<p class="text-red-500 text-xs mt-1">{{ form.email.errors.as_text|cut:"* " }}</p>{% endif %}
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="{{ form.password1.id_for_label }}">
+                        {{ form.password1.label }}
+                    </label>
+                    <div class="relative group pw-field">
+                        {{ form.password1|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                        <button type="button"
+                                class="toggle-password absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-brand-navy dark:hover:text-white transition-colors"
+                                data-target="#{{ form.password1.id_for_label }}"
+                                aria-label="Mostrar contraseña"
+                                title="Mostrar contraseña">
+                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        </button>
+                    </div>
+                    
+                    {% if form.password1.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.password1.errors.as_text|cut:"* " }}</p>
+                    {% endif %}
+                    
+                    {# AÑADIR EL HELP TEXT AQUÍ #}
+                    {% if form.password1.help_text %}
+                        <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">{{ form.password1.help_text }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-brand-navy dark:text-[#e2e8f0] text-base font-medium leading-normal" for="{{ form.password2.id_for_label }}">
+                        {{ form.password2.label }}
+                    </label>
+                    <div class="relative group pw-field">
+                        {{ form.password2|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                        <button type="button"
+                                class="toggle-password absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-brand-navy dark:hover:text-white transition-colors"
+                                data-target="#{{ form.password2.id_for_label }}"
+                                aria-label="Mostrar confirmar contraseña"
+                                title="Mostrar confirmar contraseña">
+                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        </button>
+                    </div>
+                    
+                    {% if form.password2.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.password2.errors.as_text|cut:"* " }}</p>
+                    {% endif %}
+                    
+                
+                    {% if form.password2.help_text %}
+                        <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">{{ form.password2.help_text }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" 
+                        class="mt-2 w-full flex items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] font-bold leading-normal tracking-[0.015em] transition-all duration-200 active:scale-[0.99] shadow-sm hover:shadow-md">
+                    <span class="truncate">Crear Cuenta</span>
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-gray-200 dark:border-[#3e4536] text-center">
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    ¿Ya tienes una cuenta? 
+                    <a class="font-bold text-brand-navy hover:text-brand-lime dark:text-white dark:hover:text-primary transition-colors" href="{% url 'accounts:login' %}">
+                        Inicia sesión aquí
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Estilos necesarios para dejar espacio para el botón */
+.pw-field input[type="password"],
+.pw-field input[type="text"] {
+  padding-right: 3.5rem !important; /* Ajuste para inputs de 15px de padding más el botón */
+}
+
+/* Eliminar el estilo por defecto del botón para usar solo el icono */
+.pw-field .toggle-password {
+  background: transparent;
+  border: none;
+}
+</style>
+
+<script>
+// El mismo script para mostrar/ocultar contraseña
+(function(){
+  // Inicializa iconos correctamente (visibility = oculto)
+  function setIcon(btn, showing) {
+    const span = btn.querySelector('span');
+    if (!span) return;
+    // Si está mostrando (showing = true), el icono debe ser visibility_off
+    span.textContent = showing ? 'visibility_off' : 'visibility';
+    btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+  }
+
+  document.querySelectorAll('.toggle-password').forEach(btn => {
+    const selector = btn.dataset.target;
+    if (!selector) return;
+    let input = document.querySelector(selector);
+    
+    if (!input) {
+      // Fallback para compatibilidad (usando el ID sin # si falla)
+      const maybeId = selector.replace('#','');
+      const alt = document.querySelector(`[name="${maybeId}"], #${maybeId}`);
+      if (alt) { input = alt; }
+      else return;
+    }
+
+    // Inicializar icono a 'visibility' (mostrando que se puede ver la contraseña)
+    setIcon(btn, false);
+
+    btn.addEventListener('click', function(e){
+      // alterna tipo
+      const isPassword = input.getAttribute('type') === 'password';
+      if (isPassword) {
+        input.setAttribute('type', 'text');
+        setIcon(btn, true);
+      } else {
+        input.setAttribute('type', 'password');
+        setIcon(btn, false);
+      }
+    });
+
+    // evita que el mousedown quite el foco del input
+    btn.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  });
+})();
+</script>
+{% endblock %}

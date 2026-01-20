@@ -22,7 +22,14 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('accounts/', include('accounts.urls', namespace ='accounts')),
+    path('projects/', include('projects.urls', namespace='projects' )),
+    path('skills/', include('skills.urls', namespace='skills' )),
+    path('core/',include('core.urls', namespace='core')),
+    path('socials/', include('socials.urls', namespace='socials')),
+    path('contact/', include('contact.urls', namespace='contact')),
     path('', include('portfolio.urls')),
+    
 ]
 
 if settings.DEBUG:

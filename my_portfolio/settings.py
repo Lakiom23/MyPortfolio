@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-40t-7(whsmmf(ow0wjg##m-z&3w!v94cl0h-2odttwku+4o353
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1','fruity-moments-slide.loca.lt']
 
 
 # Application definition
@@ -39,6 +39,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'portfolio',
+    'accounts',
+    'projects',
+    'skills',
+    'socials',
+    'contact',
+    'core',
+    'widget_tweaks',
+    
     
 ]
 
@@ -157,3 +165,5 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 # correo que recibirá los mensajes del formulario
 CONTACT_EMAIL = 'maikolpenadbu@gmail.com'
+
+CSRF_TRUSTED_ORIGINS = ['https://fruity-moments-slide.loca.lt']

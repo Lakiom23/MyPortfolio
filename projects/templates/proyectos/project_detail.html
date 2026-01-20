@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ project.title }} - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-grow">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        
+        <nav class="flex items-center text-sm font-medium text-gray-500 dark:text-gray-400 mb-6 gap-2">
+            <a class="hover:text-primary flex items-center gap-1 transition-colors" href="{% url 'core:search_projects' %}">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Volver a los proyectos / 
+            </a> 
+            <a class="hover:text-primary flex items-center gap-1 transition-colors" href="{% url 'portfolio_public' project.user.username %}">
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                ver portafolio de {{ project.user.username }}
+            </a>
+            <span class="text-gray-300 dark:text-gray-600">/</span>
+            <span class="text-text-main dark:text-white">{{ project.title }}</span>
+        </nav>
+
+        <div class="flex flex-col gap-6 mb-8">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="flex flex-col gap-3 max-w-2xl">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <h1 class="text-3xl md:text-4xl font-black text-text-main dark:text-white tracking-tight leading-tight">
+                            {{ project.title }}
+                        </h1>
+                        {% if project.featured %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-accent-peach text-[#7c4a18] border border-accent-peach/50 uppercase tracking-wider">
+                            Destacado
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-lg text-text-body dark:text-gray-300 font-light leading-relaxed">
+                        Tipo: <span class="font-medium text-text-main dark:text-white">{{ project.get_project_type_display }}</span>
+                    </p>
+                </div>
+
+                {% if user.is_authenticated and user == project.user %}
+                <div class="flex gap-2">
+                    <a href="{% url 'projects:project_edit' project.id %}" 
+                       class="flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-white/10 rounded-lg text-text-main dark:text-white text-sm font-semibold hover:bg-gray-50 dark:hover:bg-white/10 transition-colors bg-white dark:bg-gray-800 shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                        Editar Proyecto
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if project.image %}
+        <div class="w-full aspect-video md:aspect-[21/9] bg-gray-200 dark:bg-navy/80 rounded-xl overflow-hidden shadow-sm border border-gray-200 dark:border-white/10 mb-12 group relative">
+            <img alt="Imagen principal del proyecto {{ project.title }}" 
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
+                 src="{{ project.image.url }}"/>
+        </div>
+        {% endif %}
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            
+            <div class="lg:col-span-2 flex flex-col gap-10">
+                
+                <section>
+                    <h2 class="text-2xl font-bold text-text-main dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">description</span>
+                        Descripción del Proyecto
+                    </h2>
+                    <div class="prose prose-slate text-text-body dark:text-gray-300 max-w-none leading-7">
+                        <p class="whitespace-pre-line">{{ project.description }}</p>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="lg:col-span-1 flex flex-col gap-8">
+                
+                {% if project.link or project.repository %}
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-100 dark:border-white/10 shadow-sm flex flex-col gap-3">
+                    {% if project.link %}
+                    <a class="flex items-center justify-center gap-2 w-full bg-primary
+                    text-white dark:text-[#151811] font-bold py-3 px-4 rounded-lg hover:bg-[#72b512] transition-colors shadow-md shadow-primary/20" href="{{ project.link }}" target="_blank">
+                        <span class="material-symbols-outlined">visibility</span>
+                        Ver Proyecto en Vivo
+                    </a>
+                    {% endif %}
+                    {% if project.repository %}
+                    <a class="flex items-center justify-center gap-2 w-full bg-white dark:bg-gray-700 border-2 border-primary text-primary font-bold py-3 px-4 rounded-lg hover:bg-gray-50 dark:hover:bg-navy/50 transition-colors" href="{{ project.repository }}" target="_blank">
+                        <span class="material-symbols-outlined">code</span>
+                        Código Fuente
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if project.technologies %}
+                <section>
+                    <h3 class="text-lg font-bold text-text-main dark:text-white mb-4 flex items-center gap-2 border-b border-gray-200 dark:border-white/10 pb-2">
+                        Tecnologías
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for tech in project.get_technology_list %}
+                        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-white dark:bg-gray-700 border border-gray-200 dark:border-white/10 text-sm font-medium text-text-main dark:text-white shadow-sm">
+                             {{ tech }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                <section>
+                    <h3 class="text-lg font-bold text-text-main dark:text-white mb-4 flex items-center gap-2 border-b border-gray-200 dark:border-white/10 pb-2">
+                        Detalles
+                    </h3>
+                    <ul class="flex flex-col gap-4 bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-100 dark:border-white/10">
+                        <li class="flex justify-between items-start text-sm">
+                            <span class="text-gray-500 dark:text-gray-400 font-medium">Categoría</span>
+                            <span class="text-text-main dark:text-white font-semibold text-right">{{ project.get_project_type_display }}</span>
+                        </li>
+                        <li class="flex justify-between items-start text-sm">
+                            <span class="text-gray-500 dark:text-gray-400 font-medium">Desarrollador</span>
+                            <a href="{% url 'portfolio_public' project.user.username %}" class="text-text-main dark:text-white font-semibold text-right hover:text-primary">
+                                {{ project.user.username }}
+                            </a>
+                        </li>
+                        <li class="flex justify-between items-start text-sm">
+                            <span class="text-gray-500 dark:text-gray-400 font-medium">Fecha Inicio</span>
+                            <span class="text-text-main dark:text-white font-semibold text-right">
+                                {% if project.start_date %}{{ project.start_date|date:"d M Y" }}{% else %}N/A{% endif %}
+                            </span>
+                        </li>
+                        <li class="flex justify-between items-start text-sm">
+                            <span class="text-gray-500 dark:text-gray-400 font-medium">Fecha Fin</span>
+                            <span class="text-text-main dark:text-white font-semibold text-right">
+                                {% if project.end_date %}{{ project.end_date|date:"d M Y" }}{% else %}En curso{% endif %}
+                            </span>
+                        </li>
+                        <li class="flex justify-between items-start text-sm">
+                            <span class="text-gray-500 dark:text-gray-400 font-medium">Visibilidad</span>
+                            <span class="text-text-main dark:text-white font-semibold text-right">
+                                {% if project.is_public %}Público{% else %}Privado{% endif %}
+                            </span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+    </div>
+</main>
+{% endblock %}

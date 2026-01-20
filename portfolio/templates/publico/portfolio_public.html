@@ -1,276 +1,382 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %} Portafolio de {{ portfolio_user.username }} - MiPortfolio{% endblock %}
+{% block title %} Portafolio de {{ portfolio_user.username }} - DevPort{% endblock %}
+
 
 {% block content %}
 <div class="main-content">
-    <div class="container">
-        <!-- Banner de Previsualización -->
-        {% if preview %}
-        <div style="background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; text-align: center;">
-            <strong>👁️ Vista de Previsualización</strong> - Esta es cómo los demás ven tu portafolio. 
-            <a href="{% url 'dashboard' %}" style="color: #92400e; text-decoration: underline; margin-left: 0.5rem;">
-                Volver al Dashboard
-            </a>
-        </div>
-        {% endif %}
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
 
-        <!-- Header del Portafolio -->
-        <div class="profile-card" style="padding: 1.5rem;">
-            <div id="presentation-card" style="display:flex; gap:1.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-                <!-- Left: info -->
-                <div style="display:flex; gap:1rem; align-items:center; flex:1; min-width:260px;">
-                    {% if profile.profile_image %}
-                    <img src="{{ profile.profile_image.url }}" alt="Foto de {{ portfolio_user.username }}" 
-                         style="width:110px; height:110px; border-radius:12px; object-fit:cover; border:3px solid var(--primary-color);">
-                    {% else %}
-                    <div style="width:110px; height:110px; background:#e5e7eb; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; font-size:2rem; color:#6b7280; border:3px solid var(--primary-color);">
-                        👤
-                    </div>
-                    {% endif %}
-
-                    <div style="min-width:160px;">
-                        <h1 style="margin:0; font-size:1.5rem;">{{ portfolio_user.get_full_name|default:portfolio_user.username }}</h1>
-                        {% if profile.title %}<div style="color:#374151; margin-top:0.25rem;">{{ profile.title }}</div>{% endif %}
-                        {% if profile.specialty %}<div class="skill-tag" style="margin-top:0.5rem;">{{ profile.get_specialty_display }}</div>{% endif %}
-
-                        <!-- pequeñas herramientas / tecnologías (limitadas) -->
-                        {% with skills|slice:":6" as small_skills %}
-                        {% if small_skills %}
-                        <div style="margin-top:0.6rem; display:flex; gap:0.4rem; flex-wrap:wrap;">
-                            {% for s in small_skills %}
-                                <span class="skill-tag" style="font-size:0.8rem;">{{ s.name }}</span>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                        {% endwith %}
-
-                        <!-- contacto rápido -->
-                        <div id="contact-quick" style="margin-top:0.6rem; display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-                            {% if profile.email_public %}
-                            <a href="mailto:{{ profile.email_public }}" class="view-profile-btn" style="font-size:0.9rem;">📧 {{ profile.email_public }}</a>
-                            {% endif %}
-                            {% if profile.phone %}
-                            <a href="tel:{{ profile.phone }}" class="view-profile-btn" style="font-size:0.9rem;">📞 {{ profile.phone }}</a>
-                            {% endif %}
-                            {% for social in social_networks %}
-                                {% if social.platform in 'github linkedin' %}
-                                    <a href="{{ social.url }}" target="_blank" class="view-profile-btn" style="font-size:0.9rem;">{{ social.get_platform_display }}</a>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-
-                        <!-- Botones (debajo del contacto) -->
-                        <div style="margin-top:0.8rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-                            {% if profile.curriculum %}
-                                <a href="{{ profile.curriculum.url }}" target="_blank" rel="noopener" class="view-profile-btn" style="padding:0.35rem 0.6rem;">
-                                    👁️ Ver CV
-                                </a>
-
-                                <a href="{% url 'curriculum_download' portfolio_user.username %}" class="submit-btn" style="padding:0.35rem 0.6rem;">
-                                    ⬇️ Descargar CV
-                                </a>
-                            {% endif %}
-
-                        
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right: QR + acciones -->
-                <div style="display:flex; flex-direction:column; align-items:center; gap:0.6rem; min-width:180px;">
-                    <!-- preview (default svg) -->
-                    <img id="portfolio-qr" src="{% url 'portfolio_qr' portfolio_user.username %}" alt="QR portafolio" style="width:140px; height:140px;">
-
-                    <div style="display:flex; gap:0.5rem; margin-top:0.25rem; align-items:center;">
-                        <select id="qr-format-select" style="padding:0.35rem; border-radius:6px;">
-                            <option value="svg">SVG (vector)</option>
-                            <option value="png">PNG</option>
-                            <option value="jpg">JPG</option>
-                        </select>
-                        <button type="button" class="submit-btn" onclick="downloadQRFormat('{{ portfolio_user.username }}')">⬇️ Descargar QR</button>
-                    </div>
-
-                    <small style="color:#6b7280; font-size:0.8rem;">Escanea para abrir este portafolio</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- Biografía -->
-        {% if profile.bio %}
-        <div style="max-width: 600px; margin: 2rem auto 0;">
-            <p style="font-size: 1.1rem; line-height: 1.6; color: #6b7280;">
-                {{ profile.bio }}
-            </p>
-        </div>
-        {% endif %}
-        
-        <!-- Información de Contacto -->
-        {% if profile.email_public or profile.phone or profile.address %}
-        <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
-            {% if profile.email_public %}
-            <div style="text-align: center;">
-                <div style="font-size: 1.5rem;">📧</div>
-                <a href="mailto:{{ profile.email_public }}" style="color: var(--primary-color); text-decoration: none;">
-                    {{ profile.email_public }}
-                </a>
-            </div>
-            {% endif %}
-            
-            {% if profile.phone %}
-            <div style="text-align: center;">
-                <div style="font-size: 1.5rem;">📞</div>
-                <span style="color: #6b7280;">{{ profile.phone }}</span>
-            </div>
-            {% endif %}
-            
-            {% if profile.address %}
-            <div style="text-align: center;">
-                <div style="font-size: 1.5rem;">📍</div>
-                <span style="color: #6b7280;">{{ profile.address }}</span>
-            </div>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        <!-- Sección de Habilidades -->
-        {% if skills %}
-        <div class="profile-card" style="margin-top: 2rem;">
-            <h2 style="text-align: center; margin-bottom: 2rem;">🛠️ Habilidades</h2>
-            <div class="skills-container" style="justify-content: center;">
-                {% for skill in skills %}
-                <span class="skill-tag" style="font-size: 1rem;">
-                    {{ skill.name }}
-                </span>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Sección de Proyectos -->
-        <div style="margin-top: 3rem;">
-            <h2 style="text-align: center; margin-bottom: 2rem;">🚀 Proyectos Destacados</h2>
-
-            {% if projects %}
-            <div class="projects-grid">
-                {% for project in projects %}
-                <div class="project-card {% if project.featured %}featured-project{% endif %}">
-                    {% if project.image %}
-                    <div class="project-image" style="background-image: url('{{ project.image.url }}');"></div>
-                    {% else %}
-                    <div class="project-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #f3f4f6;">
-                        🖼️
-                    </div>
-                    {% endif %}
+        <section class="mb-16">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-white/5">
+                
+                <div class="flex flex-col md:flex-row gap-6 md:gap-8 items-start md:items-center">
                     
-                    <div class="project-content">
-                        <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
-                            <div>
-                                <span class="project-category">{{ project.get_project_type_display }}</span>
-                                <h3 class="project-name">{{ project.title }}</h3>
+                    <div class="flex gap-4 md:gap-6 items-center flex-1 min-w-0 w-full md:w-auto">
+                        
+                        <div class="relative shrink-0">
+                            {% if profile.profile_image %}
+                            <img src="{{ profile.profile_image.url }}" alt="Foto de {{ portfolio_user.username }}" 
+                                 class="w-24 h-24 md:w-32 md:h-32 rounded-full object-cover border-4 border-primary/50 shadow-md">
+                            {% else %}
+                            <div class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-secondary/50 flex items-center justify-center text-text-main/50 font-bold text-3xl border-4 border-primary/50 shadow-md">
+                                👤
                             </div>
-                            {% if project.featured %}
-                            <span class="skill-tag" style="background: #fef3c7; color: #92400e;">
-                                ⭐ Destacado
-                            </span>
                             {% endif %}
+                            <div class="absolute bottom-0 right-0 bg-primary text-text-main rounded-full p-1 border-2 border-white dark:border-gray-800 shadow-sm flex items-center justify-center">
+                                <span class="material-symbols-outlined text-sm !text-[16px]">check_circle</span>
+                            </div>
                         </div>
-                        
-                        <p class="project-description">{{ project.description|truncatewords:30 }}</p>
-                        
-                        {% if project.technologies %}
-                        <div style="margin: 1rem 0;">
-                            <div class="skills-container">
-                                {% for tech in project.get_technology_list|slice:":5" %}
-                                <span class="skill-tag" style="font-size: 0.8rem;">{{ tech }}</span>
+
+                        <div class="space-y-1 md:space-y-2">
+                            <h1 class="text-2xl md:text-4xl font-extrabold text-text-main dark:text-white tracking-tight">
+                                {{ portfolio_user.get_full_name|default:portfolio_user.username }}
+                            </h1>
+                            {% if profile.title %}
+                            <p class="text-base md:text-lg text-text-main/70 dark:text-white/70 font-medium">
+                                {{ profile.title }}
+                                {% if profile.specialty %}<span class="text-sm text-text-main/50 dark:text-white/50"> | {{ profile.get_specialty_display }}</span>{% endif %}
+                            </p>
+                            {% endif %}
+                            
+                            {% with skills|slice:":6" as small_skills %}
+                            {% if small_skills %}
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                {% for s in small_skills %}
+                                <span class="px-2 py-0.5 bg-gray-100 dark:bg-white/10 text-text-main/80 dark:text-white/80 text-xs font-medium rounded-md transition-colors hover:bg-primary/20">
+                                    {{ s.name }}
+                                </span>
                                 {% endfor %}
                             </div>
+                            {% endif %}
+                            {% endwith %}
                         </div>
-                        {% endif %}
+                    </div>
+
+                    <div class="shrink-0 flex flex-col items-center gap-3 border-l border-gray-200 dark:border-white/10 pl-6 hidden lg:flex">
                         
-                        <div style="display:flex; justify-content: space-between; align-items:center; margin-top:1rem;">
-                            <div>
-                                {% if project.end_date %}
-                                <small style="color: #6b7280;">Finalizado: {{ project.end_date|date:"M Y" }}</small>
-                                {% elif project.start_date %}
-                                <small style="color: #6b7280;">Iniciado: {{ project.start_date|date:"M Y" }}</small>
-                                {% endif %}
-                            </div>
-                            <div style="display:flex; gap:0.5rem;">
-                                <a href="{% url 'project_detail' project.id %}" class="view-profile-btn">Ver</a>
-                            </div>
+                        <img id="portfolio-qr" src="{% url 'core:portfolio_qr' portfolio_user.username %}" alt="QR portafolio" class="w-24 h-24 border border-gray-200 dark:border-white/20 rounded-lg p-1 bg-white dark:bg-gray-900">
+                        <small class="text-text-main/50 dark:text-white/50 text-xs text-center">Escanea para compartir</small>
+
+                        <div class="flex gap-2">
+                            <select id="qr-format-select" class="px-2 py-1 border border-gray-300 dark:border-white/20 bg-white dark:bg-text-main text-text-main dark:text-white text-xs rounded-lg focus:ring-primary focus:border-primary">
+                                <option value="svg">SVG</option>
+                                <option value="png">PNG</option>
+                                <option value="jpg">JPG</option>
+                            </select>
+                            <button type="button" class="flex items-center gap-1 bg-primary hover:bg-primary/90 text-[#151811] text-xs font-bold px-2.5 py-1 rounded-lg transition-colors shadow-sm" onclick="downloadQRFormat('{{ portfolio_user.username }}')">
+                                <span class="material-symbols-outlined text-sm">download</span> Descargar
+                            </button>
                         </div>
                     </div>
                 </div>
+
+                <div class="mt-6 pt-4 border-t border-gray-100 dark:border-white/10 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                    
+                    {% if profile.curriculum %}
+                    <a href="{{ profile.curriculum.url }}" target="_blank" rel="noopener" 
+                       class="flex items-center gap-2 bg-white border border-gray-200 hover:border-primary/50 hover:bg-gray-50 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 text-text-main dark:text-white px-4 py-2.5 rounded-lg text-sm font-bold transition-all shadow-sm group">
+                        <span class="material-symbols-outlined text-lg group-hover:text-primary transition-colors">description</span>
+                        Ver CV
+                    </a>
+                    <a href="{% url 'core:curriculum_download' portfolio_user.username %}"
+                       class="flex items-center gap-2 bg-primary hover:bg-primary/90 text-[#151811] px-4 py-2.5 rounded-lg text-sm font-bold transition-all shadow-sm hover:shadow-md">
+                        <span class="material-symbols-outlined text-lg">download</span> Descargar CV
+                    </a>
+                    {% endif %}
+
+                    {% if profile.email_public %}
+                    <a href="mailto:{{ profile.email_public }}" 
+                       class="text-text-main/70 dark:text-white/70 hover:text-primary transition-colors text-sm flex items-center gap-1 font-medium">
+                        <span class="material-symbols-outlined text-lg">mail</span> {{ profile.email_public }}
+                    </a>
+                    {% endif %}
+                </div>
+                
+                {% if social_networks %}
+                <div class="flex flex-wrap gap-2 pt-4 justify-center md:justify-start">
+                    {% for social in social_networks %}
+                    <a href="{{ social.url }}" target="_blank" rel="noopener" title="{{ social.get_platform_display }}"
+                       class="p-2 bg-gray-100 hover:bg-primary/20 dark:bg-white/5 dark:hover:bg-primary/20 text-text-main dark:text-white rounded-lg transition-colors">
+                        {% if social.platform == 'github' %}
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405 1.02 0 2.04.135 3 .405 2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.285 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+                        {% elif social.platform == 'linkedin' %}
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                        {% elif social.platform == 'twitter' %}
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg>
+                        {% else %}
+                        <span class="material-symbols-outlined text-lg">link</span>
+                        {% endif %}
+                    </div>
+                </a>
                 {% endfor %}
             </div>
+            {% endif %}
+        </section>
 
-            <div style="text-align:center; margin-top:1.5rem;">
-                <a href="{% url 'user_projects' portfolio_user.username %}" class="submit-btn">
-                    Ver todos los proyectos de {{ portfolio_user.get_full_name|default:portfolio_user.username }}
+        {% if profile.bio %}
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2 mb-6">
+                <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Sobre mí
+            </h2>
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-100 dark:border-white/5 shadow-sm relative overflow-hidden group">
+                
+                <p id="bio-short-{{ portfolio_user.username }}" class="text-text-main/80 dark:text-white/80 text-base leading-relaxed">
+                    {{ profile.bio|truncatechars:280 }}
+                    {% if profile.bio|length > 280 %}…{% endif %}
+                </p>
+
+                <p id="bio-full-{{ portfolio_user.username }}" class="hidden text-text-main/80 dark:text-white/80 text-base leading-relaxed">
+                    {{ profile.bio|linebreaksbr }}
+                </p>
+
+                {% if profile.bio|length > 280 %}
+                <div class="text-center md:text-left mt-3">
+                    <button id="bio-toggle-{{ portfolio_user.username }}" 
+                            class="text-primary font-bold text-sm hover:underline hover:text-[#6da712] transition-colors focus:outline-none"
+                            aria-expanded="false"
+                            aria-controls="bio-full-{{ portfolio_user.username }} bio-short-{{ portfolio_user.username }}">
+                        Ver más
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+        
+        {% if skills %}
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2 mb-6">
+                <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Habilidades
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                {% for skill in skills %}
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-100 dark:border-white/5 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="flex justify-between items-start mb-1">
+                        <h3 class="font-bold text-lg text-text-main dark:text-white group-hover:text-primary transition-colors">{{ skill.name }}</h3>
+                        {% if skill.level %}
+                        <span class="px-3 py-1 bg-secondary/30 text-text-main/80 dark:text-white/80 text-xs font-semibold rounded-full">{{ skill.level }}</span>
+                        {% endif %}
+                    </div>
+                    {% if skill.description %}
+                    <p class="text-sm text-text-main/70 dark:text-white/70 line-clamp-2">{{ skill.description }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Proyectos
+                </h2>
+                {% if projects %}
+                <a class="text-text-main/60 dark:text-white/60 hover:text-primary text-sm font-medium flex items-center gap-1 transition-colors" href="{% url 'user_projects' portfolio_user.username %}">
+                    Ver todos ({{ projects.count }}) <span class="material-symbols-outlined text-base">arrow_forward</span>
                 </a>
+                {% endif %}
+            </div>
+
+            {% if projects %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for project in projects|slice:":6" %}
+                <article class="flex flex-col h-full bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/5 hover:shadow-lg transition-all hover:-translate-y-1 relative group 
+                        {% if project.featured %} border-2 border-primary/50 dark:border-primary/30 {% endif %}">
+                    
+                    {% if project.featured %}
+                    <div class="absolute top-3 right-3 z-10">
+                        <span class="bg-primary text-[#151811] text-xs font-bold px-2 py-1 rounded shadow-sm">Destacado</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="h-48 overflow-hidden relative bg-gray-100 dark:bg-white/5 group/image">
+                        {% if project.image %}
+                        <div class="w-full h-full bg-cover bg-center group-hover/image:scale-105 transition-transform duration-500" style="background-image: url('{{ project.image.url }}');"></div>
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-400 group-hover/image:scale-105 transition-transform duration-500 bg-secondary/20 dark:bg-white/10">
+                            <span class="material-symbols-outlined text-4xl opacity-50">data_object</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="absolute inset-0 bg-text-main/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                            <a href="{% url 'projects:project_detail' project.id %}" class="bg-primary text-text-main p-3 rounded-full hover:bg-white transition-colors" title="Ver Detalles">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </a>
+                            {% if project.repository %}
+                            <a href="{{ project.repository }}" target="_blank" class="bg-white text-text-main p-3 rounded-full hover:bg-gray-200 transition-colors" title="Ver Código">
+                                <span class="material-symbols-outlined">code</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="text-lg font-bold text-text-main dark:text-white mb-2 group-hover:text-primary transition-colors">
+                            <a href="{% url 'projects:project_detail' project.id %}" class="hover:underline">{{ project.title }}</a>
+                        </h3>
+                        <p class="text-text-main/70 dark:text-white/70 text-sm mb-4 line-clamp-3">{{ project.description|truncatewords:25 }}</p>
+                        
+                        {% if project.technologies %}
+                        <div class="mt-auto flex flex-wrap gap-2">
+                            {% for tech in project.get_technology_list|slice:":3" %}
+                            <span class="text-xs font-mono bg-gray-100 dark:bg-white/10 text-text-main/80 dark:text-white/80 px-2 py-1 rounded">{{ tech }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
             </div>
 
             {% else %}
-            <div class="profile-card" style="text-align: center; padding: 3rem;">
-                <div style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;">📁</div>
-                <h3 style="margin-bottom: 0.5rem; color: var(--text-light);">No hay proyectos públicos</h3>
-                <p style="color: #6b7280;">Este usuario aún no ha compartido proyectos públicos.</p>
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-10 text-center border border-gray-100 dark:border-white/5 shadow-sm">
+                <div class="text-4xl text-text-main/30 dark:text-white/30 mb-4">📁</div>
+                <h3 class="text-lg font-bold text-text-main dark:text-white">Aún no hay proyectos públicos</h3>
+                <p class="text-text-main/70 dark:text-white/70 text-sm">Este usuario todavía no ha compartido su trabajo.</p>
             </div>
             {% endif %}
-        </div>
+        </section>
 
-        <!-- Footer del Portafolio -->
-        <div class="profile-card" style="text-align: center; margin-top: 3rem; padding: 2rem;">
-            <h3 style="margin-bottom: 1rem;">¿Te gusta este portafolio?</h3>
-            <p style="color: #6b7280; margin-bottom: 1.5rem;">
-                Crea tu propio portafolio y muestra tu trabajo al mundo
-            </p>
-            {% if not user.is_authenticated %}
-            <a href="{% url 'register' %}" class="submit-btn">
-                🚀 Crear Mi Portafolio
-            </a>
-            {% endif %}
-        </div>
+        {% if social_networks %}
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2 mb-6">
+                <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Redes Sociales
+            </h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {% for social in social_networks %}
+                <a href="{{ social.url }}" target="_blank" rel="noopener" 
+                   class="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="flex items-center gap-3">
+                        <div class="size-8 flex items-center justify-center bg-gray-100 dark:bg-white/10 rounded-full text-text-main dark:text-white">
+                            {% if social.platform == 'github' %}
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405 1.02 0 2.04.135 3 .405 2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.285 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+                            {% elif social.platform == 'linkedin' %}
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                            {% elif social.platform == 'twitter' %}
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg>
+                            {% else %}
+                            <span class="material-symbols-outlined text-lg">link</span>
+                            {% endif %}
+                        </div>
+                        
+                        <span class="text-sm font-semibold text-text-main dark:text-white group-hover:text-primary transition-colors">
+                            {{ social.get_platform_display }}
+                        </span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 group-hover:text-primary transition-colors">
+                        {% if social.username %}@{{ social.username }}{% else %}Ver enlace{% endif %}
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="mb-16">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                {# BLOQUE DE CONTACTO/TELÉFONO #}
+                {% if profile.email_public or profile.phone %}
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-100 dark:border-white/5 shadow-sm flex flex-col gap-4">
+                    <h3 class="text-lg font-bold text-text-main dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">contact_mail</span> Contacto
+                    </h3>
+                    
+                    <ul class="space-y-3">
+                        {% if profile.email_public %}
+                        <li class="flex items-center gap-3 text-sm text-text-main dark:text-white">
+                            <span class="material-symbols-outlined text-primary shrink-0">mail</span>
+                            <a href="mailto:{{ profile.email_public }}" class="hover:underline">{{ profile.email_public }}</a>
+                        </li>
+                        {% endif %}
+                        {% if profile.phone %}
+                        <li class="flex items-center gap-3 text-sm text-text-main dark:text-white">
+                            <span class="material-symbols-outlined text-primary shrink-0">call</span>
+                            <span>{{ profile.phone }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                {# BLOQUE DE UBICACIÓN #}
+                {% if profile.address %}
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-100 dark:border-white/5 shadow-sm flex flex-col gap-4">
+                    <h3 class="text-lg font-bold text-text-main dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">location_on</span> Ubicación
+                    </h3>
+                    <p class="text-sm text-text-main/80 dark:text-white/80">
+                        {{ profile.address }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+        
+        
+        <section class="mt-16">
+            <div class="w-full py-12 bg-[#273449] dark:bg-gray-900 rounded-xl text-center shadow-lg">
+                <h3 class="text-white text-2xl md:text-3xl font-black mb-4">¡Crea tu Portafolio en DevPort!</h3>
+                <p class="text-gray-300 text-base mb-6 max-w-2xl mx-auto">
+                    Conecta tus redes y muestra tu presencia profesional al mundo.
+                </p>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="h-12 px-8 bg-primary hover:bg-primary/90 text-[#151811] text-base font-bold rounded-lg transition-transform transform hover:scale-105 shadow-xl shadow-primary/20 inline-flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg">rocket_launch</span> Únete Gratis
+                </a>
+                {% endif %}
+            </div>
+        </section>
+
     </div>
 </div>
 
-<style>
-/* Estilos específicos para el portafolio público */
-.project-image {
-    height: 200px;
-    background-size: cover;
-    background-position: center;
-    background-color: #f3f4f6;
-}
-
-.featured-project {
-    border-left: 4px solid #f59e0b;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .profile-card[style*="padding: 3rem 2rem"] {
-        padding: 2rem 1rem !important;
-    }
-    
-    .hero-title[style*="font-size: 2.5rem"] {
-        font-size: 2rem !important;
-    }
-}
-</style>
-
 <script>
-function downloadQRFormat(username){
-  const sel = document.getElementById('qr-format-select');
-  const fmt = sel ? sel.value : 'svg';
-  // abrir la URL con flag download=1 para forzar attachment
-  const url = `{% url 'portfolio_qr' 'USERNAME_PLACEHOLDER' %}`.replace('USERNAME_PLACEHOLDER', username);
-  // append params
-  const dl = `${url}?fmt=${encodeURIComponent(fmt)}&download=1`;
-  // navegar para forzar descarga (abrir en nueva pestaña evita cambiar la página actual)
-  window.open(dl, '_blank');
-}
+    // Mismo script de JS (se mantiene)
+    function downloadQRFormat(username){
+        const sel = document.getElementById('qr-format-select');
+        const fmt = sel ? sel.value : 'svg';
+        const url = `{% url 'core:portfolio_qr' 'USERNAME_PLACEHOLDER' %}`.replace('USERNAME_PLACEHOLDER', username);
+        const dl = `${url}?fmt=${encodeURIComponent(fmt)}&download=1`;
+        window.open(dl, '_blank');
+    }
+
+    (function(){
+        var btn = document.getElementById("bio-toggle-{{ portfolio_user.username }}");
+        if (!btn) return;
+        var shortEl = document.getElementById("bio-short-{{ portfolio_user.username }}");
+        var fullEl = document.getElementById("bio-full-{{ portfolio_user.username }}");
+        
+        function toggleBio() {
+            var expanded = btn.getAttribute("aria-expanded") === "true";
+            if (expanded) {
+                fullEl.classList.add('hidden');
+                shortEl.classList.remove('hidden');
+                btn.textContent = "Ver más";
+                btn.setAttribute("aria-expanded", "false");
+            } else {
+                fullEl.classList.remove('hidden');
+                shortEl.classList.add('hidden');
+                btn.textContent = "Ver menos";
+                btn.setAttribute("aria-expanded", "true");
+                btn.scrollIntoView({behavior: "smooth", block: "nearest"});
+            }
+        }
+
+        if (shortEl && fullEl && '{{ profile.bio|length }}' > 280) {
+             btn.textContent = "Ver más"; 
+             fullEl.classList.add('hidden');
+             shortEl.classList.remove('hidden');
+        }
+
+        btn.addEventListener("click", toggleBio, false);
+    })();
 </script>
+
+
 {% endblock %}

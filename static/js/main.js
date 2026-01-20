@@ -45,3 +45,36 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 });
+
+// Additional functionality for base.html
+(function() {
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+    }
+
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle && themeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        // optionally save preference to localStorage
+        if (document.documentElement.classList.contains('dark')) {
+            localStorage.setItem('theme', 'dark');
+        } else {
+            localStorage.setItem('theme', 'light');
+        }
+    });
+
+    // restore theme preference
+    try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+        }
+    } catch (e) {}
+})();
+

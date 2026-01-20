@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{# QUITAMOS: {% load widget_tweaks %} #}
+
+{% block title %}{{ action|default:"Crear" }} Habilidad - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex flex-1 justify-center items-center py-10 px-4">
+    <div class="flex flex-col gap-8 max-w-2xl w-full bg-background-light dark:bg-zinc-800 p-8 rounded-xl shadow-md border border-gray-200 dark:border-white/10">
+        
+        <div class="text-center">
+            <h1 class="text-text-main dark:text-slate-200 text-2xl font-bold leading-tight tracking-tight">
+                {{ action|default:"Crear" }} Habilidad
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                {% if action == 'Editar' %}Actualiza la información de tu habilidad{% else %}Agrega una nueva habilidad a tu perfil{% endif %}
+            </p>
+        </div>
+
+        {% if messages %}
+        <div class="w-full">
+            {% for message in messages %}
+            <div class="p-3 rounded-lg mb-2 {% if message.tags == 'success' %}bg-primary/10 text-primary{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {# Manejo de error específico de la vista de creación #}
+        {% if error %} 
+        <div class="w-full p-3 rounded-lg bg-red-100 text-red-800">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="flex flex-col gap-6">
+            {% csrf_token %}
+            
+            <div class="flex flex-col gap-2">
+                <label class="text-text-main dark:text-slate-300 text-sm font-medium" for="id_name">
+                    Nombre de la Habilidad *
+                </label>
+                <input type="text" name="name" id="id_name" 
+                       value="{{ skill.name|default:'' }}"
+                       placeholder="Ej: JavaScript, Docker" required
+                       class="input-base h-10">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Nombre de la habilidad técnica o profesional.</p>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="text-text-main dark:text-slate-300 text-sm font-medium" for="id_description">
+                    Descripción
+                </label>
+                <textarea name="description" id="id_description" rows="3"
+                          placeholder="Describe tu nivel de experiencia o especialización..."
+                          class="input-base resize-none">{% if skill %}{{ skill.description|default:'' }}{% endif %}</textarea>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Esta descripción es opcional.</p>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="text-text-main dark:text-slate-300 text-sm font-medium" for="id_order">
+                    Orden de Visualización
+                </label>
+                <input type="number" name="order" id="id_order"
+                       value="{{ skill.order|default:next_order|default:0 }}"
+                       placeholder="Ej: 1" min="0" step="1"
+                       class="input-base h-10">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Determina la posición en la que aparecerá esta habilidad (menor = primero).</p>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row justify-center sm:justify-end mt-4">
+                <a href="{% url 'skills:skill_list' %}" 
+                   class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-transparent border border-gray-300 dark:border-gray-600 text-text-main dark:text-slate-200 text-base font-bold grow hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span class="truncate">Cancelar</span>
+                </a>
+                <button type="submit" 
+                        class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-white text-base font-bold grow hover:bg-[#76b814] transition-colors shadow-md shadow-primary/20">
+                    <span class="truncate">💾 {{ action|default:"Crear" }} Habilidad</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="border-t border-gray-300 dark:border-zinc-600 pt-6 mt-6">
+            <h4 class="text-sm font-medium text-text-main dark:text-slate-300 mb-3">💡 Ejemplos de Habilidades:</h4>
+            <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">Python</span>
+                <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">JavaScript</span>
+                <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">React</span>
+                <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">Django</span>
+                <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">Docker</span>
+                <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">AWS</span>
+            </div>
+        </div>
+
+    </div>
+</main>
+<style>
+/* CLASE BASE REQUERIDA PARA LOS INPUTS - Replicando el estilo de la referencia */
+.input-base {
+    width: 100%;
+    padding: 8px 12px;
+    background-color: white; 
+    border: 1px solid #d1d5db; /* gray-300 */
+    border-radius: 8px; /* rounded-lg */
+    color: #273449; /* text-text-main */
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+
+.dark .input-base {
+    background-color: #3f3f46; /* dark:bg-zinc-700 */
+    border-color: #52525b; /* dark:border-zinc-600 */
+    color: white; /* dark:text-white */
+}
+
+.input-base:focus {
+    outline: none;
+    border-color: #84CC16; /* primary */
+    box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.5); 
+}
+
+/* Ajuste específico para el textarea */
+textarea.input-base {
+    min-height: 100px; 
+}
+</style>
+{% endblock %}

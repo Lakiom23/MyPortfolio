@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Buscar Portafolios - DevPort{% endblock %}
+
+{% block content %}
+<section class="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-10 py-8 md:py-12">
+    
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div class="flex flex-col gap-3 max-w-2xl">
+            <h1 class="text-navy dark:text-white text-4xl md:text-5xl font-black tracking-tight leading-tight">
+                {% if query %}Resultados de Búsqueda{% else %}Explorar Portafolios{% endif %}
+            </h1>
+            <p class="text-navy-light dark:text-gray-400 text-lg font-normal leading-relaxed">
+                Descubre desarrolladores talentosos y su experiencia profesional en esta comunidad.
+            </p>
+        </div>
+        {% if user.is_authenticated %}
+        <a href="{% url 'projects:project_create' %}" 
+           class="flex items-center justify-center gap-2 bg-primary hover:bg-lime-600 text-navy font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-primary/20 active:scale-95 group">
+            <span class="material-symbols-outlined text-[20px] group-hover:rotate-90 transition-transform">add</span>
+            <span>Nuevo Proyecto</span>
+        </a>
+        {% endif %}
+    </header>
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-white/10 mb-8">
+        <form method="GET" action="{% url 'core:search_portfolios' %}">
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-center">
+                
+                <div class="w-full relative group">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <span class="material-symbols-outlined text-gray-400 dark:text-gray-400 group-focus-within:text-primary transition-colors">search</span>
+                    </div>
+                    <input name="q" value="{{ query }}" 
+                           class="block w-full pl-10 pr-3 py-3 border-none bg-background-light dark:bg-gray-900 rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm font-medium" 
+                           placeholder="Buscar por nombre, habilidades, tecnologías..." type="text"/>
+                </div>
+                
+                <button type="submit" class="h-12 px-5 bg-primary hover:bg-primary/90 text-navy text-sm font-bold rounded-lg transition-colors shadow-sm whitespace-nowrap lg:w-auto">
+                    <span class="material-symbols-outlined text-[18px]">search</span>
+                    Buscar
+                </button>
+
+                {% if query %}
+                <a href="{% url 'core:search_portfolios' %}" 
+                   class="h-12 px-3 text-navy/70 dark:text-white/70 hover:text-red-500 transition-colors flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">refresh</span>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-navy dark:text-white text-xl font-bold">
+            {% if query %}Resultados de Búsqueda{% else %}Portafolios Recientes{% endif %}
+        </h2>
+        <p class="text-navy-light dark:text-gray-400 text-sm font-medium">
+            {{ results_count }} portafolio{{ results_count|pluralize }} encontrado{{ results_count|pluralize }}
+        </p>
+    </div>
+
+    {% if results_page.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for result in results_page.object_list %}
+        {% with user_result=result.user profile=result.user.userprofile %}
+        <article class="group bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-white/10 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex flex-col items-center text-center">
+            
+            <div class="relative group/avatar mb-4">
+                {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" alt="Foto de {{ user_result.username }}" 
+                     class="size-24 rounded-full object-cover border-4 border-background-light dark:border-navy/70 shadow-md group-hover/avatar:border-primary transition-colors">
+                {% else %}
+                <div class="size-24 rounded-full border-4 border-background-light dark:border-navy/70 shadow-md bg-background-light dark:bg-navy/70 flex items-center justify-center text-3xl text-navy/50 dark:text-gray-400">
+                    👤
+                </div>
+                {% endif %}
+            </div>
+            
+            <h3 class="text-lg font-bold text-navy dark:text-white group-hover:text-primary transition-colors">
+                {{ user_result.get_full_name|default:user_result.username }}
+            </h3>
+            
+            {% if profile.title %}
+            <p class="text-sm text-navy-light dark:text-gray-400 font-medium mb-2">
+                {{ profile.title }}
+            </p>
+            {% endif %}
+            
+            {% if result.top_skills %}
+            <div class="skills-container w-full max-w-xs mb-3">
+                {% for skill in result.top_skills %}
+                <span class="px-2 py-0.5 bg-background-light dark:bg-gray-900 text-navy dark:text-white text-xs font-semibold rounded-md border border-slate-100 dark:border-white/10">
+                    {{ skill.name }}
+                </span>
+                {% endfor %}
+                {% if result.skills_count > 6 %}
+                <span class="px-2 py-0.5 bg-peach/50 text-navy text-xs font-semibold rounded-md">
+                    +{{ result.skills_count|add:"-6" }}
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if profile.bio %}
+            <p class="text-navy-light dark:text-gray-400 text-xs line-clamp-2 mb-4 flex-1">
+                {{ profile.bio|truncatewords:15 }}
+            </p>
+            {% endif %}
+            
+            <div class="w-full flex justify-around border-y border-slate-100 dark:border-white/10 py-3 mb-4">
+                <div class="text-center">
+                    <div class="font-bold text-lg text-primary dark:text-primary">
+                        {{ result.public_projects_count }}
+                    </div>
+                    <div class="text-xs text-navy/60 dark:text-gray-400">Proyectos</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-bold text-lg text-primary dark:text-primary">
+                        {{ result.skills_count }}
+                    </div>
+                    <div class="text-xs text-navy/60 dark:text-gray-400">Habilidades</div>
+                </div>
+            </div>
+            
+            <div class="w-full">
+                <a href="{% url 'portfolio_public' user_result.username %}" 
+                   class="mt-2 w-full flex items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] font-bold leading-normal tracking-[0.015em] transition-all duration-200 active:scale-[0.99] shadow-sm hover:shadow-md">
+                     Ver Portafolio
+                </a>
+            </div>
+        </article>
+        {% endwith %}
+        {% endfor %}
+    </div>
+
+    {% if results_page.has_other_pages %}
+    <div class="flex justify-center mt-12">
+        <nav aria-label="Pagination" class="flex items-center gap-2">
+            
+            {% if results_page.has_previous %}
+            <a href="?q={{ query|urlencode }}&page={{ results_page.previous_page_number }}" 
+               class="size-10 flex items-center justify-center rounded-lg border border-slate-200 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </a>
+            {% else %}
+            <button disabled class="size-10 flex items-center justify-center rounded-lg border border-slate-200 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] dark:text-white/50 opacity-50 transition-all">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            {% endif %}
+
+            {% for num in results_page.paginator.page_range %}
+                {% if results_page.paginator.num_pages > 7 %}
+                    {% if num == 1 or num == results_page.paginator.num_pages or num >= results_page.number|add:"-2" and num <= results_page.number|add:"2" %}
+                        <a href="?q={{ query|urlencode }}&page={{ num }}" 
+                           class="size-10 flex items-center justify-center rounded-lg {% if num == results_page.number %}bg-navy text-primary font-bold shadow-md shadow-navy/20{% else %}border border-slate-200 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] text-navy dark:text-white hover:bg-slate-50{% endif %} transition-all">
+                            {{ num }}
+                        </a>
+                    {% elif num == results_page.number|add:"-3" or num == results_page.number|add:"3" %}
+                        <span class="text-gray-400 px-2">...</span>
+                    {% endif %}
+                {% else %}
+                    <a href="?q={{ query|urlencode }}&page={{ num }}" 
+                       class="size-10 flex items-center justify-center rounded-lg {% if num == results_page.number %}bg-navy text-primary font-bold shadow-md shadow-navy/20{% else %}border border-slate-200 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] text-navy dark:text-white hover:bg-slate-50{% endif %} transition-all">
+                        {{ num }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if results_page.has_next %}
+            <a href="?q={{ query|urlencode }}&page={{ results_page.next_page_number }}" 
+               class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/20 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </a>
+            {% else %}
+            <button disabled class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/20 bg-brand-lime hover:bg-[#72b013] text-[#151811] text-base dark:text-[#e2e8f0] opacity-50 transition-all">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+            {% endif %}
+            
+        </nav>
+    </div>
+
+    <div class="text-center mt-4 text-sm text-navy/60 dark:text-gray-400">
+        Mostrando {{ results_page.start_index }} - {{ results_page.end_index }} de {{ results_count }} portafolios
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="bg-white dark:bg-navy/50 rounded-2xl p-10 text-center border border-slate-100 dark:border-white/10 shadow-sm">
+        <div class="text-4xl text-navy/30 dark:text-white/30 mb-4">🔍</div>
+        <h3 class="text-lg font-bold text-navy dark:text-white">
+            {% if query %}No se encontraron resultados{% else %}Aún no hay portafolios públicos{% endif %}
+        </h3>
+        <p class="text-navy-light dark:text-gray-400 mb-6">
+            {% if query %}
+            No hay portafolios públicos que coincidan con tu búsqueda.
+            {% else %}
+            Sé el primero en crear y publicar tu portafolio.
+            {% endif %}
+        </p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" class="flex items-center justify-center gap-2 bg-primary hover:bg-lime-600 text-navy font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-primary/20 active:scale-95 w-fit mx-auto">
+             Crear Mi Portafolio
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+<style>
+/* Estilos para asegurar que los inputs de filtro se vean bien en la barra */
+.form-input-custom {
+    border-color: #E5E7EB; 
+    background-color: #F4F4F9; /* warm-gray */
+    color: #273449;
+    /* Asegura que el select tenga el icono de flecha */
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    padding-right: 2.5rem;
+}
+
+.icon-filled {
+    /* Asegura que los iconos 'filled' se vean correctamente en el dark mode */
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.profiles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+</style>
+{% endblock %}

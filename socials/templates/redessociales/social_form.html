@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}{{ action }} Red Social - DevPort{% endblock %}
+
+{% block content %}
+<main class="flex-grow flex justify-center items-center py-10 px-4 dark:bg-background-dark">
+    <div class="w-full max-w-2xl rounded-xl bg-white p-8 shadow-sm dark:bg-[#2c3548] border border-gray-100 dark:border-white/10">
+        
+        <div class="mb-8 flex flex-wrap justify-between gap-4">
+            <h1 class="text-3xl font-bold text-muted-navy dark:text-gray-100">{{ action }} Red Social</h1>
+        </div>
+
+        {% if messages %}
+        <div class="w-full mb-4">
+            {% for message in messages %}
+            <div class="p-3 rounded-lg {% if message.tags == 'success' %}bg-primary/10 text-primary{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {% csrf_token %}
+            
+            <div class="md:col-span-2">
+                <label class="flex flex-col">
+                    <p class="pb-2 text-base font-medium text-muted-navy dark:text-gray-300">Plataforma</p>
+                    <select name="platform" 
+                            class="form-select flex h-12 w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg border border-light-gray bg-white p-3 text-base font-normal leading-normal text-muted-navy placeholder:text-gray-400 focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-500">
+                        <option value="">-- Selecciona --</option>
+                        {% for key, label in platform_choices %}
+                        <option value="{{ key }}" {% if social and social.platform == key %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+            
+            <div class="md:col-span-2">
+                <label class="flex flex-col">
+                    <p class="pb-2 text-base font-medium text-muted-navy dark:text-gray-300">URL</p>
+                    <div class="flex w-full flex-1 items-stretch rounded-lg">
+                        <input type="url" name="url" value="{{ social.url|default:'' }}" required
+                               class="form-input flex h-12 w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-lg border border-r-0 border-light-gray bg-white p-3 pr-2 text-base font-normal leading-normal text-muted-navy placeholder:text-gray-400 focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-500" 
+                               placeholder="https://github.com/usuario" />
+                        <div class="flex items-center justify-center rounded-r-lg border border-l-0 border-light-gray bg-white px-3 text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400">
+                            <span class="material-symbols-outlined text-2xl">link</span>
+                        </div>
+                    </div>
+                </label>
+            </div>
+            
+            <div>
+                <label class="flex flex-col">
+                    <p class="pb-2 text-base font-medium text-muted-navy dark:text-gray-300">Usuario (opcional)</p>
+                    <div class="flex w-full flex-1 items-stretch rounded-lg">
+                        <input type="text" name="username" value="{{ social.username|default:'' }}"
+                               class="form-input flex h-12 w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-lg border border-r-0 border-light-gray bg-white p-3 pr-2 text-base font-normal leading-normal text-muted-navy placeholder:text-gray-400 focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-500" 
+                               placeholder="tu_usuario" />
+                        <div class="flex items-center justify-center rounded-r-lg border border-l-0 border-light-gray bg-white px-3 text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400">
+                            <span class="material-symbols-outlined text-2xl">person</span>
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <div>
+                <label class="flex flex-col">
+                    <p class="pb-2 text-base font-medium text-muted-navy dark:text-gray-300">Orden</p>
+                    <input type="number" name="order" value="{{ social.order|default:0 }}" min="0"
+                           class="form-input flex h-12 w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg border border-light-gray bg-white p-3 text-base font-normal leading-normal text-muted-navy placeholder:text-gray-400 focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-500" 
+                           placeholder="0" />
+                </label>
+            </div>
+            
+            <div class="md:col-span-2 mt-2">
+                <label class="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" name="is_public" 
+                           {% if social and social.is_public %}checked{% endif %}
+                           class="form-checkbox h-5 w-5 rounded border-light-gray text-primary focus:ring-primary/50 dark:border-gray-600 dark:bg-gray-700"/>
+                    <div class="flex flex-col">
+                        <p class="font-medium text-muted-navy dark:text-gray-300">Público</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Visible en tu portafolio</p>
+                    </div>
+                </label>
+            </div>
+
+            <div class="md:col-span-2 mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <a href="{% url 'socials:social_list' %}"
+                   class="flex h-12 items-center justify-center rounded-lg border border-light-gray bg-transparent px-6 text-base font-semibold text-muted-navy transition-colors hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+                    Cancelar
+                </a>
+                <button type="submit"
+                        class="flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-white transition-colors hover:bg-primary/90">
+                    {{ action }} Red
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

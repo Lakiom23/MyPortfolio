@@ -65,7 +65,7 @@
                             {{ form.first_name.label }}
                         </label>
                         <div class="relative group">
-                            {{ form.first_name|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536]  border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
+                            {{ form.first_name|add_class:"form-input flex w-full resize-none overflow-hidden rounded-lg text-brand-navy dark:text-white bg-white dark:bg-gray-900 border border-input-border dark:border-[#3e4536]  border border-input-border dark:border-[#3e4536] focus:border-brand-lime focus:ring-1 focus:ring-brand-lime h-12 p-[15px] text-base font-normal leading-normal placeholder:text-input-placeholder dark:placeholder:text-[#586348] transition-all duration-200" }}
                         </div>
                         {% if form.first_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.first_name.errors.as_text|cut:"* " }}</p>{% endif %}
                     </div>

@@ -40,17 +40,15 @@
                             </p>
                             {% endif %}
                             
-                            {% with skills|slice:":6" as small_skills %}
-                            {% if small_skills %}
+                            {% if skills %}
                             <div class="flex flex-wrap gap-2 pt-2">
-                                {% for s in small_skills %}
+                                {% for s in skills %}
                                 <span class="px-2 py-0.5 bg-gray-100 dark:bg-white/10 text-text-main/80 dark:text-white/80 text-xs font-medium rounded-md transition-colors hover:bg-primary/20">
                                     {{ s.name }}
                                 </span>
                                 {% endfor %}
                             </div>
                             {% endif %}
-                            {% endwith %}
                             {% if profile.bio %}
                     <div class="mt-4 border-t border-gray-100 dark:border-white/5 pt-4">
                 

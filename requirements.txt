@@ -1,0 +1,10 @@
+asgiref==3.10.0
+colorama==0.4.6
+Django==5.2.7
+django-recaptcha==4.1.0
+django-widget-tweaks==1.5.0
+pillow==11.3.0
+qrcode==8.2
+segno==1.6.6
+sqlparse==0.5.3
+tzdata==2025.2

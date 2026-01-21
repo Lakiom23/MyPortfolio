@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-40t-7(whsmmf(ow0wjg##m-z&3w!v94cl0h-2odttwku+4o353
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1','fruity-moments-slide.loca.lt']
+ALLOWED_HOSTS = ['maikol2306.pythonanywhere.com']
 
 
 # Application definition

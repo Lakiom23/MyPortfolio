@@ -166,4 +166,4 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 # correo que recibirá los mensajes del formulario
 CONTACT_EMAIL = 'maikolpenadbu@gmail.com'
 
-CSRF_TRUSTED_ORIGINS = ['https://fruity-moments-slide.loca.lt']
+CSRF_TRUSTED_ORIGINS = ['https://maikol2306.pythonanywhere.com']

@@ -51,29 +51,40 @@
                             </div>
                             {% endif %}
                             {% endwith %}
-                        </div>
+                            {% if profile.bio %}
+                    <div class="mt-4 border-t border-gray-100 dark:border-white/5 pt-4">
+                
+                        <a href="#about-{{ portfolio_user.username }}" class="text-text-main/80 dark:text-white/80 text-base leading-relaxed break-words hover:text-primary">{{ profile.bio|truncatechars:150 }}</a>
                     </div>
-
-                    <div class="shrink-0 flex flex-col items-center gap-3 border-l border-gray-200 dark:border-white/10 pl-6 hidden lg:flex">
+                    {% endif %}
+                        </div>
                         
-                        <img id="portfolio-qr" src="{% url 'core:portfolio_qr' portfolio_user.username %}" alt="QR portafolio" class="w-24 h-24 border border-gray-200 dark:border-white/20 rounded-lg p-1 bg-white dark:bg-gray-900">
+                    </div>
+                    
+                    
+                    <div class="shrink-0 flex w-full md:w-auto flex-col items-center gap-3 border-t lg:border-l border-gray-200 dark:border-white/10 pt-4 lg:pl-6">
+                        
+                        <img id="portfolio-qr" src="{% url 'core:portfolio_qr' portfolio_user.username %}?fmt=svg" alt="QR portafolio" class="w-28 h-28 mx-auto border border-gray-200 dark:border-white/20 rounded-lg p-1 bg-white dark:bg-white">
                         <small class="text-text-main/50 dark:text-white/50 text-xs text-center">Escanea para compartir</small>
 
                         <div class="flex gap-2">
-                            <select id="qr-format-select" class="px-2 py-1 border border-gray-300 dark:border-white/20 bg-white dark:bg-text-main text-text-main dark:text-white text-xs rounded-lg focus:ring-primary focus:border-primary">
+                            <select id="qr-format-select" class="pl-3 pr-8 px-2 py-2 border border-gray-300 dark:border-white/20 bg-white dark:bg-text-main dark:bg-navy-muted text-text-main dark:text-white text-xs rounded-lg focus:ring-primary focus:border-primary">
                                 <option value="svg">SVG</option>
                                 <option value="png">PNG</option>
                                 <option value="jpg">JPG</option>
                             </select>
-                            <button type="button" class="flex items-center gap-1 bg-primary hover:bg-primary/90 text-[#151811] text-xs font-bold px-2.5 py-1 rounded-lg transition-colors shadow-sm" onclick="downloadQRFormat('{{ portfolio_user.username }}')">
+                            <a id="portfolio-qr-download"
+                               class="flex items-center gap-1 bg-primary hover:bg-primary/90 text-[#151811] text-xs font-bold px-2.5 py-1 rounded-lg transition-colors shadow-sm"
+                               href="{% url 'core:portfolio_qr' portfolio_user.username %}?fmt=svg&download=1"
+                               data-base-url="{% url 'core:portfolio_qr' portfolio_user.username %}"
+                               target="_blank" rel="noopener">
                                 <span class="material-symbols-outlined text-sm">download</span> Descargar
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-gray-100 dark:border-white/10 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                    
                     {% if profile.curriculum %}
                     <a href="{{ profile.curriculum.url }}" target="_blank" rel="noopener" 
                        class="flex items-center gap-2 bg-white border border-gray-200 hover:border-primary/50 hover:bg-gray-50 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 text-text-main dark:text-white px-4 py-2.5 rounded-lg text-sm font-bold transition-all shadow-sm group">
@@ -86,37 +97,52 @@
                     </a>
                     {% endif %}
 
-                    {% if profile.email_public %}
-                    <a href="mailto:{{ profile.email_public }}" 
-                       class="text-text-main/70 dark:text-white/70 hover:text-primary transition-colors text-sm flex items-center gap-1 font-medium">
-                        <span class="material-symbols-outlined text-lg">mail</span> {{ profile.email_public }}
-                    </a>
-                    {% endif %}
-                </div>
-                
-                {% if social_networks %}
-                <div class="flex flex-wrap gap-2 pt-4 justify-center md:justify-start">
-                    {% for social in social_networks %}
-                    <a href="{{ social.url }}" target="_blank" rel="noopener" title="{{ social.get_platform_display }}"
-                       class="p-2 bg-gray-100 hover:bg-primary/20 dark:bg-white/5 dark:hover:bg-primary/20 text-text-main dark:text-white rounded-lg transition-colors">
-                        {% if social.platform == 'github' %}
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405 1.02 0 2.04.135 3 .405 2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.285 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
-                        {% elif social.platform == 'linkedin' %}
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
-                        {% elif social.platform == 'twitter' %}
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg>
-                        {% else %}
-                        <span class="material-symbols-outlined text-lg">link</span>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        {% if profile.email_public %}
+                        <a href="mailto:{{ profile.email_public }}" 
+                           class="text-text-main/70 dark:text-white/70 hover:text-primary transition-colors text-sm flex items-center gap-1 font-medium">
+                            <span class="material-symbols-outlined text-lg">mail</span> {{ profile.email_public }}
+                        </a>
+                        {% endif %}
+
+                        {% if profile.phone %}
+                        <div class="text-text-main/70 dark:text-white/70 text-sm flex items-center gap-1 font-medium">
+                            <span class="material-symbols-outlined text-lg">call</span> {{ profile.phone }}
+                        </div>
+                        {% endif %}
+
+                        {% if profile.address %}
+                        <div class="text-text-main/70 dark:text-white/70 text-sm flex items-center gap-1 font-medium">
+                            <span class="material-symbols-outlined text-lg">location_on</span> {{ profile.address }}
+                        </div>
                         {% endif %}
                     </div>
-                </a>
-                {% endfor %}
-            </div>
-            {% endif %}
+                </div>
+                
+                {% if social_networks or profile.email_public or profile.bio %}
+                <div class="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        {% if social_networks %}
+                            {% for social in social_networks %}
+                            <a href="{{ social.url }}" target="_blank" rel="noopener" title="{{ social.get_platform_display }}" class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-white/5 text-text-main dark:text-white rounded-lg hover:bg-primary/20 transition-colors">
+                                {% if social.platform == 'github' %}
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405 1.02 0 2.04.135 3 .405 2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.285 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+                                {% elif social.platform == 'linkedin' %}
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                                {% elif social.platform == 'twitter' %}
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg>
+                                {% else %}
+                                <span class="material-symbols-outlined text-base">link</span>
+                                {% endif %}
+                            </a>
+                            {% endfor %}
+                        {% endif %}
+                    
+                {% endif %}
         </section>
 
         {% if profile.bio %}
-        <section class="mb-16">
+        <section id="about-{{ portfolio_user.username }}" class="mb-16">
             <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2 mb-6">
                 <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Sobre mí
             </h2>
@@ -145,137 +171,125 @@
         </section>
         {% endif %}
         
-        {% if skills %}
-        <section class="mb-16">
-            <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2 mb-6">
-                <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Habilidades
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                
-                {% for skill in skills %}
-                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-100 dark:border-white/5 shadow-sm hover:shadow-md transition-shadow group">
-                    <div class="flex justify-between items-start mb-1">
-                        <h3 class="font-bold text-lg text-text-main dark:text-white group-hover:text-primary transition-colors">{{ skill.name }}</h3>
-                        {% if skill.level %}
-                        <span class="px-3 py-1 bg-secondary/30 text-text-main/80 dark:text-white/80 text-xs font-semibold rounded-full">{{ skill.level }}</span>
+        {# skills card moved to right column to match dashboard layout #}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <section class="mb-12">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2">
+                            <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Proyectos
+                        </h2>
+                        {% if projects %}
+                        <a href="{% url 'user_projects' portfolio_user.username %}" aria-label="Ver todos los proyectos" class="inline-flex items-center gap-2 bg-primary text-[#151811] font-bold text-sm px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200">
+                            Ver todos
+                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        </a>
                         {% endif %}
                     </div>
-                    {% if skill.description %}
-                    <p class="text-sm text-text-main/70 dark:text-white/70 line-clamp-2">{{ skill.description }}</p>
+
+                    {% if projects %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {% for project in projects %}
+                        <article class="flex flex-col h-full bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/5 hover:shadow-lg transition-all hover:-translate-y-1 relative group 
+                                {% if project.featured %} border-2 border-primary/50 dark:border-primary/30 {% endif %}">
+                            {% if project.featured %}
+                            <div class="absolute top-3 right-3 z-10">
+                                <span class="bg-primary text-[#151811] text-xs font-bold px-2 py-1 rounded shadow-sm">Destacado</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="h-48 overflow-hidden relative bg-gray-100 dark:bg-white/5 group/image">
+                                {% if project.image %}
+                                <div class="w-full h-full bg-cover bg-center group-hover/image:scale-105 transition-transform duration-500" style="background-image: url('{{ project.image.url }}');"></div>
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-gray-400 group-hover/image:scale-105 transition-transform duration-500 bg-secondary/20 dark:bg-white/10">
+                                    <span class="material-symbols-outlined text-4xl opacity-50">data_object</span>
+                                </div>
+                                {% endif %}
+
+                                <div class="absolute inset-0 bg-text-main/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                    <a href="{% url 'projects:project_detail' project.id %}" class="bg-primary text-text-main p-3 rounded-full hover:bg-white transition-colors" title="Ver Detalles">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                    </a>
+                                    {% if project.repository %}
+                                    <a href="{{ project.repository }}" target="_blank" class="bg-white text-text-main p-3 rounded-full hover:bg-gray-200 transition-colors" title="Ver Código">
+                                        <span class="material-symbols-outlined">code</span>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="p-5 flex flex-col flex-1">
+                                <h3 class="text-lg font-bold text-text-main dark:text-white mb-2 group-hover:text-primary transition-colors">
+                                    <a href="{% url 'projects:project_detail' project.id %}" class="hover:underline">{{ project.title }}</a>
+                                </h3>
+                                <p class="text-text-main/70 dark:text-white/70 text-sm mb-4 line-clamp-3">{{ project.description|truncatewords:25 }}</p>
+
+                                {% if project.technologies %}
+                                <div class="mt-auto flex flex-wrap gap-2">
+                                    {% for tech in project.get_technology_list|slice:":3" %}
+                                    <span class="text-xs font-mono bg-gray-100 dark:bg-white/10 text-text-main/80 dark:text-white/80 px-2 py-1 rounded">{{ tech }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+
+                    {% else %}
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-10 text-center border border-gray-100 dark:border-white/5 shadow-sm">
+                        <div class="text-4xl text-text-main/30 dark:text-white/30 mb-4">📁</div>
+                        <h3 class="text-lg font-bold text-text-main dark:text-white">Aún no hay proyectos públicos</h3>
+                        <p class="text-text-main/70 dark:text-white/70 text-sm">Este usuario todavía no ha compartido su trabajo.</p>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <div class="flex flex-col gap-6 mb-8 lg:mb-0">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-navy-muted dark:text-white text-lg font-bold">Habilidades</h3>
+                    </div>
+                    {% if skills %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in skills|slice:":10" %}
+                        <span class="px-3 py-1.5 bg-peach-pale/20 dark:bg-white/10 text-text-main dark:text-white text-sm font-semibold rounded-lg border border-peach-pale/30 dark:border-white/20">{{ skill.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">No hay habilidades aún.</p>
+                    </div>
+                    {% endif %}
+
+                    
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-soft">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-navy-muted dark:text-white text-lg font-bold">Redes Sociales</h3>
+                    </div>
+                    {% if social_networks %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for social in social_networks %}
+                        <a href="{{ social.url }}" target="_blank" rel="noopener" class="bg-white px-3 py-1.5 bg-gray-100 dark:bg-white/5 text-text-main dark:text-white text-sm font-medium rounded-lg border border-gray-100 dark:border-white/10 hover:bg-primary/20 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base">link</span> {{ social.get_platform_display }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Sin redes públicas.</p>
+                    </div>
                     {% endif %}
                 </div>
-                {% endfor %}
             </div>
-        </section>
-        {% endif %}
+        </div>
 
-        <section class="mb-12">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2">
-                    <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Proyectos
-                </h2>
-                {% if projects %}
-                <a class="text-text-main/60 dark:text-white/60 hover:text-primary text-sm font-medium flex items-center gap-1 transition-colors" href="{% url 'user_projects' portfolio_user.username %}">
-                    Ver todos ({{ projects.count }}) <span class="material-symbols-outlined text-base">arrow_forward</span>
-                </a>
-                {% endif %}
-            </div>
-
-            {% if projects %}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {% for project in projects|slice:":6" %}
-                <article class="flex flex-col h-full bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/5 hover:shadow-lg transition-all hover:-translate-y-1 relative group 
-                        {% if project.featured %} border-2 border-primary/50 dark:border-primary/30 {% endif %}">
-                    
-                    {% if project.featured %}
-                    <div class="absolute top-3 right-3 z-10">
-                        <span class="bg-primary text-[#151811] text-xs font-bold px-2 py-1 rounded shadow-sm">Destacado</span>
-                    </div>
-                    {% endif %}
-
-                    <div class="h-48 overflow-hidden relative bg-gray-100 dark:bg-white/5 group/image">
-                        {% if project.image %}
-                        <div class="w-full h-full bg-cover bg-center group-hover/image:scale-105 transition-transform duration-500" style="background-image: url('{{ project.image.url }}');"></div>
-                        {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-gray-400 group-hover/image:scale-105 transition-transform duration-500 bg-secondary/20 dark:bg-white/10">
-                            <span class="material-symbols-outlined text-4xl opacity-50">data_object</span>
-                        </div>
-                        {% endif %}
-                        
-                        <div class="absolute inset-0 bg-text-main/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                            <a href="{% url 'projects:project_detail' project.id %}" class="bg-primary text-text-main p-3 rounded-full hover:bg-white transition-colors" title="Ver Detalles">
-                                <span class="material-symbols-outlined">visibility</span>
-                            </a>
-                            {% if project.repository %}
-                            <a href="{{ project.repository }}" target="_blank" class="bg-white text-text-main p-3 rounded-full hover:bg-gray-200 transition-colors" title="Ver Código">
-                                <span class="material-symbols-outlined">code</span>
-                            </a>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div class="p-5 flex flex-col flex-1">
-                        <h3 class="text-lg font-bold text-text-main dark:text-white mb-2 group-hover:text-primary transition-colors">
-                            <a href="{% url 'projects:project_detail' project.id %}" class="hover:underline">{{ project.title }}</a>
-                        </h3>
-                        <p class="text-text-main/70 dark:text-white/70 text-sm mb-4 line-clamp-3">{{ project.description|truncatewords:25 }}</p>
-                        
-                        {% if project.technologies %}
-                        <div class="mt-auto flex flex-wrap gap-2">
-                            {% for tech in project.get_technology_list|slice:":3" %}
-                            <span class="text-xs font-mono bg-gray-100 dark:bg-white/10 text-text-main/80 dark:text-white/80 px-2 py-1 rounded">{{ tech }}</span>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                    </div>
-                </article>
-                {% endfor %}
-            </div>
-
-            {% else %}
-            <div class="bg-white dark:bg-gray-800 rounded-xl p-10 text-center border border-gray-100 dark:border-white/5 shadow-sm">
-                <div class="text-4xl text-text-main/30 dark:text-white/30 mb-4">📁</div>
-                <h3 class="text-lg font-bold text-text-main dark:text-white">Aún no hay proyectos públicos</h3>
-                <p class="text-text-main/70 dark:text-white/70 text-sm">Este usuario todavía no ha compartido su trabajo.</p>
-            </div>
-            {% endif %}
-        </section>
-
-        {% if social_networks %}
-        <section class="mb-16">
-            <h2 class="text-2xl font-bold text-text-main dark:text-white flex items-center gap-2 mb-6">
-                <span class="w-1.5 h-6 bg-primary rounded-full block"></span> Redes Sociales
-            </h2>
-            
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {% for social in social_networks %}
-                <a href="{{ social.url }}" target="_blank" rel="noopener" 
-                   class="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-md transition-shadow group">
-                    <div class="flex items-center gap-3">
-                        <div class="size-8 flex items-center justify-center bg-gray-100 dark:bg-white/10 rounded-full text-text-main dark:text-white">
-                            {% if social.platform == 'github' %}
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405 1.02 0 2.04.135 3 .405 2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.285 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
-                            {% elif social.platform == 'linkedin' %}
-                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
-                            {% elif social.platform == 'twitter' %}
-                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg>
-                            {% else %}
-                            <span class="material-symbols-outlined text-lg">link</span>
-                            {% endif %}
-                        </div>
-                        
-                        <span class="text-sm font-semibold text-text-main dark:text-white group-hover:text-primary transition-colors">
-                            {{ social.get_platform_display }}
-                        </span>
-                    </div>
-                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 group-hover:text-primary transition-colors">
-                        {% if social.username %}@{{ social.username }}{% else %}Ver enlace{% endif %}
-                    </span>
-                </a>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
+        
 
         <section class="mb-16">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -320,16 +334,22 @@
         
         
         <section class="mt-16">
-            <div class="w-full py-12 bg-[#273449] dark:bg-gray-900 rounded-xl text-center shadow-lg">
+            <div class="w-full py-12 bg-[#273449] dark:bg-gray-800 rounded-xl text-center shadow-lg">
                 <h3 class="text-white text-2xl md:text-3xl font-black mb-4">¡Crea tu Portafolio en DevPort!</h3>
                 <p class="text-gray-300 text-base mb-6 max-w-2xl mx-auto">
                     Conecta tus redes y muestra tu presencia profesional al mundo.
                 </p>
-                {% if not user.is_authenticated %}
-                <a href="{% url 'accounts:register' %}" class="h-12 px-8 bg-primary hover:bg-primary/90 text-[#151811] text-base font-bold rounded-lg transition-transform transform hover:scale-105 shadow-xl shadow-primary/20 inline-flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-lg">rocket_launch</span> Únete Gratis
-                </a>
-                {% endif %}
+                <div class="flex items-center justify-center gap-4 flex-wrap">
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'accounts:register' %}" class="h-12 px-6 bg-primary hover:bg-primary/90 text-[#151811] text-base font-bold rounded-lg transition-transform transform hover:scale-105 shadow-xl shadow-primary/20 inline-flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-lg">rocket_launch</span> Únete Gratis
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'core:search_projects' %}" class="h-12 px-6 bg-white/10 hover:bg-white/20 text-white text-base font-bold rounded-lg transition-colors inline-flex items-center justify-center gap-2 border border-white/10">
+                        <span class="material-symbols-outlined">work</span> Ver proyectos
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -345,6 +365,31 @@
         const dl = `${url}?fmt=${encodeURIComponent(fmt)}&download=1`;
         window.open(dl, '_blank');
     }
+
+    // Sync preview and download link for the portfolio QR (like dashboard)
+    document.addEventListener('DOMContentLoaded', function(){
+        const sel = document.getElementById('qr-format-select');
+        const downloadLink = document.getElementById('portfolio-qr-download');
+        const qrImg = document.getElementById('portfolio-qr');
+        if (!downloadLink) return;
+
+        const baseUrl = downloadLink.dataset.baseUrl || `{% url 'core:portfolio_qr' portfolio_user.username %}`;
+
+        function buildPreviewUrl(fmt){
+            return baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + 'fmt=' + encodeURIComponent(fmt || 'svg');
+        }
+        function buildDownloadUrl(fmt){
+            return baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + 'fmt=' + encodeURIComponent(fmt || 'svg') + '&download=1';
+        }
+
+        if (sel){
+            sel.addEventListener('change', function(){
+                const fmt = sel.value || 'svg';
+                if (qrImg) qrImg.src = buildPreviewUrl(fmt);
+                downloadLink.href = buildDownloadUrl(fmt);
+            });
+        }
+    });
 
     (function(){
         var btn = document.getElementById("bio-toggle-{{ portfolio_user.username }}");

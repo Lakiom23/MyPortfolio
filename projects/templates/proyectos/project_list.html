@@ -21,7 +21,7 @@
         </a>
     </header>
 
-    <div class="bg-white dark:bg-navy/50 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-white/10 mb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-white/10 mb-8">
         <form method="GET" action="{% url 'projects:project_list' %}">
             <div class="flex flex-col lg:flex-row gap-4 justify-between items-center">
                 
@@ -29,21 +29,21 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <span class="material-symbols-outlined text-gray-400 dark:text-gray-400 group-focus-within:text-primary transition-colors">search</span>
                     </div>
-                    <input name="q" value="{{ query }}" 
-                           class="block w-full pl-10 pr-3 py-3 border-none bg-background-light dark:bg-navy/70 rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm font-medium" 
-                           placeholder="Buscar por nombre, tecnología o fecha..." type="text"/>
+                          <input name="q" value="{{ query }}" 
+                              class="block w-full pl-10 pr-3 py-3 border-none bg-background-light dark:bg-gray-900 rounded-xl text-navy dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm font-medium" 
+                              placeholder="Buscar por nombre, tecnología o fecha..." type="text"/>
                 </div>
                 
                 <div class="flex flex-wrap gap-3 w-full lg:w-auto justify-start lg:justify-end items-center">
                     
-                    <select name="technology" class="form-input-custom rounded-lg border-slate-200 dark:border-white/10 bg-background-light dark:bg-navy/70 px-4 py-3 text-sm font-medium focus:border-primary focus:ring-1 focus:ring-primary dark:text-white min-w-[150px]">
+                    <select name="technology" class="form-input-custom rounded-lg border-slate-200 dark:border-white/10 bg-background-light dark:bg-gray-900 px-4 py-3 text-sm font-medium focus:border-primary focus:ring-1 focus:ring-primary dark:text-white min-w-[150px]">
                         <option value="">Tecnología</option>
                         {% for tech in unique_technologies %}
                             <option value="{{ tech }}" {% if technology_filter == tech %}selected{% endif %}>{{ tech }}</option>
                         {% endfor %}
                     </select>
 
-                    <select name="project_type" class="form-input-custom rounded-lg border-slate-200 dark:border-white/10 bg-background-light dark:bg-navy/70 px-4 py-3 text-sm font-medium focus:border-primary focus:ring-1 focus:ring-primary dark:text-white min-w-[150px]">
+                    <select name="project_type" class="form-input-custom rounded-lg border-slate-200 dark:border-white/10 bg-background-light dark:bg-gray-900 px-4 py-3 text-sm font-medium focus:border-primary focus:ring-1 focus:ring-primary dark:text-white min-w-[150px]">
                         <option value="">Tipo</option>
                         {% for val, label in project_type_choices %}
                             <option value="{{ val }}" {% if project_type_filter == val %}selected{% endif %}>{{ label }}</option>
@@ -79,8 +79,8 @@
     {% if projects_page.object_list %}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {% for project in projects_page.object_list %}
-        <article class="group bg-white dark:bg-navy/50 rounded-2xl overflow-hidden border border-slate-100 dark:border-white/10 hover:border-primary/30 shadow-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 relative flex flex-col h-full 
-                 {% if project.featured %} border-2 border-peach dark:border-peach/50 shadow-lg shadow-peach/10 {% endif %}">
+        <article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden border border-slate-100 dark:border-white/10 hover:border-primary/30 shadow-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 relative flex flex-col h-full 
+             {% if project.featured %} border-2 border-peach dark:border-peach/50 shadow-lg shadow-peach/10 {% endif %}">
             
             {% if project.featured %}
             <div class="absolute top-4 right-4 z-10">
@@ -91,7 +91,7 @@
             </div>
             {% endif %}
 
-            <a href="{% url 'projects:project_detail' project.id %}" class="h-48 overflow-hidden bg-background-light dark:bg-navy/70 relative">
+            <a href="{% url 'projects:project_detail' project.id %}" class="h-48 overflow-hidden bg-background-light dark:bg-gray-900 relative">
                 {% if project.image %}
                 <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style='background-image: url("{{ project.image.url }}");'></div>
                 {% else %}
@@ -116,7 +116,7 @@
                 {% if project.technologies %}
                 <div class="flex flex-wrap gap-2 mb-6">
                     {% for tech in project.get_technology_list|slice:":3" %}
-                    <span class="px-2.5 py-1 bg-background-light dark:bg-navy/70 text-navy dark:text-white text-xs font-semibold rounded-md border border-slate-100 dark:border-white/10">{{ tech }}</span>
+                    <span class="px-2.5 py-1 bg-background-light dark:bg-gray-900 text-navy dark:text-white text-xs font-semibold rounded-md border border-slate-100 dark:border-white/10">{{ tech }}</span>
                     {% endfor %}
                 </div>
                 {% endif %}
@@ -151,7 +151,7 @@
     </div>
 
     {% else %}
-    <div class="bg-white dark:bg-navy/50 rounded-2xl p-10 text-center border border-slate-100 dark:border-white/10 shadow-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-10 text-center border border-slate-100 dark:border-white/10 shadow-sm">
         <div class="text-4xl text-navy/30 dark:text-white/30 mb-4">📁</div>
         <h3 class="text-lg font-bold text-navy dark:text-white">No hay proyectos</h3>
         <p class="text-navy-light dark:text-gray-400 mb-6">Comienza creando tu primer proyecto para gestionar tu portafolio.</p>
@@ -168,12 +168,12 @@
         <nav aria-label="Pagination" class="flex items-center gap-2">
             
             {% if projects_page.has_previous %}
-            <a href="?page={{ projects_page.previous_page_number }}&q={{ query|urlencode }}&technology={{ technology_filter|urlencode }}&project_type={{ project_type_filter|urlencode }}" 
-               class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-navy/70 text-navy dark:text-white hover:bg-slate-50 transition-all">
+                <a href="?page={{ projects_page.previous_page_number }}&q={{ query|urlencode }}&technology={{ technology_filter|urlencode }}&project_type={{ project_type_filter|urlencode }}" 
+                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-gray-900 text-navy dark:text-white hover:bg-slate-50 transition-all">
                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
             </a>
             {% else %}
-            <button disabled class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-navy/70 text-navy/50 dark:text-white/50 opacity-50 transition-all">
+            <button disabled class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-gray-900 text-navy/50 dark:text-white/50 opacity-50 transition-all">
                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
             </button>
             {% endif %}
@@ -182,8 +182,8 @@
                 {% if projects_page.paginator.num_pages > 7 %}
                     {# Lógica de paginación larga (primer, último, y +-2 alrededor del actual) #}
                     {% if num == 1 or num == projects_page.paginator.num_pages or num >= projects_page.number|add:"-2" and num <= projects_page.number|add:"2" %}
-                        <a href="?page={{ num }}&q={{ query|urlencode }}&technology={{ technology_filter|urlencode }}&project_type={{ project_type_filter|urlencode }}" 
-                           class="size-10 flex items-center justify-center rounded-lg {% if num == projects_page.number %}bg-navy text-primary font-bold shadow-md shadow-navy/20{% else %}border border-slate-200 dark:border-white/10 bg-white dark:bg-navy/70 text-navy dark:text-white hover:bg-slate-50{% endif %} transition-all">
+                                <a href="?page={{ num }}&q={{ query|urlencode }}&technology={{ technology_filter|urlencode }}&project_type={{ project_type_filter|urlencode }}" 
+                                    class="size-10 flex items-center justify-center rounded-lg {% if num == projects_page.number %}bg-navy text-primary font-bold shadow-md shadow-navy/20{% else %}border border-slate-200 dark:border-white/10 bg-white dark:bg-gray-900 text-navy dark:text-white hover:bg-slate-50{% endif %} transition-all">
                             {{ num }}
                         </a>
                     {% elif num == projects_page.number|add:"-3" or num == projects_page.number|add:"3" %}
@@ -199,12 +199,12 @@
             {% endfor %}
 
             {% if projects_page.has_next %}
-            <a href="?page={{ projects_page.next_page_number }}&q={{ query|urlencode }}&technology={{ technology_filter|urlencode }}&project_type={{ project_type_filter|urlencode }}" 
-               class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-navy/70 text-navy dark:text-white hover:bg-slate-50 transition-all">
+                <a href="?page={{ projects_page.next_page_number }}&q={{ query|urlencode }}&technology={{ technology_filter|urlencode }}&project_type={{ project_type_filter|urlencode }}" 
+                    class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-gray-900 text-navy dark:text-white hover:bg-slate-50 transition-all">
                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
             </a>
             {% else %}
-            <button disabled class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-navy/70 text-navy/50 dark:text-white/50 opacity-50 transition-all">
+            <button disabled class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-gray-900 text-navy/50 dark:text-white/50 opacity-50 transition-all">
                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
             </button>
             {% endif %}

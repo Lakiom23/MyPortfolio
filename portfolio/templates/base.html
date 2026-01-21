@@ -108,7 +108,7 @@
     <!-- Footer -->
     <footer class="bg-white dark:bg-gray-900/90 backdrop-blur-md border-b border-[#273449]/10 pt-10 pb-8">
         <div class="mx-auto max-w-7xl px-4 md:px-10">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
                 <div class="col-span-1 md:col-span-1 flex flex-col gap-4">
                     <div class="flex items-center gap-2">
                         <div class="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-text-main">
@@ -116,34 +116,23 @@
                         </div>
                         <h3 class="font-bold text-lg text-text-main dark:text-white">MiPortfolio</h3>
                     </div>
-                    <p class="text-text-main/60 dark:text-white/60 text-sm">Empowering developers to build their presence and connect with opportunities worldwide.</p>
+                    <p class="text-text-main/60 dark:text-white/60 text-sm">Proyecto de demostración: aquí se muestra el resultado de habilidades adquiridas y puestas en práctica, pensado como un portafolio funcional para compartir trabajos y experiencia.</p>
                 </div>
                 <div>
                     <h4 class="font-bold text-text-main dark:text-white mb-4">Plataforma</h4>
                     <ul class="flex flex-col gap-2 text-sm text-text-main/70 dark:text-white/70">
                         <li><a class="hover:text-primary transition-colors" href="{% url 'core:search_portfolios' %}">Explorar portafolios</a></li>
                         <li><a class="hover:text-primary transition-colors" href="{% url 'core:search_projects' %}">Mostrar proyectos</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Bolsa de trabajo</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Precios</a></li>
+                       
                     </ul>
                 </div>
                 <div>
                     <h4 class="font-bold text-text-main dark:text-white mb-4">Comunidad</h4>
                     <ul class="flex flex-col gap-2 text-sm text-text-main/70 dark:text-white/70">
-                        <li><a class="hover:text-primary transition-colors" href="#">Blog</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Discord</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Hackathons</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Guías</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'contact:contact' %}">Contáctame</a></li>
                     </ul>
                 </div>
-                <div>
-                    <h4 class="font-bold text-text-main dark:text-white mb-4">Legal</h4>
-                    <ul class="flex flex-col gap-2 text-sm text-text-main/70 dark:text-white/70">
-                        <li><a class="hover:text-primary transition-colors" href="#">Política de privacidad</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Términos</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">Cookies</a></li>
-                    </ul>
-                </div>
+                <!-- Legal section removed per request -->
             </div>
 
             <div class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-100 dark:border-white/5 gap-4">

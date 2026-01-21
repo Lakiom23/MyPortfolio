@@ -74,8 +74,8 @@ def project_create(request):
             messages.success(request, 'Proyecto creado correctamente.')
             return redirect('projects:project_list')
         else:
-            error = "Por favor corrija los errores en el formulario."
-            return render(request, './proyectos/project_form.html', {'form': form, 'error': error})
+            messages.error(request, 'Por favor corrija los errores en el formulario.')
+            return render(request, './proyectos/project_form.html', {'form': form})
     else:
         form = ProjectForm()
     context = {
@@ -96,8 +96,8 @@ def project_edit(request, project_id):
             messages.success(request, 'Proyecto actualizado correctamente.')
             return redirect('projects:project_list')
         else:
-            error = "Por favor corrija los errores en el formulario."
-            return render(request, './proyectos/project_form.html', {'form': form, 'error': error})
+            messages.error(request, 'Por favor corrija los errores en el formulario.')
+            return render(request, './proyectos/project_form.html', {'form': form})
         
     else:
         form = ProjectForm(instance=project)

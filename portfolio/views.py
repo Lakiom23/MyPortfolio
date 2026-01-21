@@ -53,23 +53,31 @@ def portfolio_public_view(request,username):
         messages.error(request, 'El portafolio de este usuario no está disponible públicamente.')
         return redirect('home')
     
-    featured_projects = Project.objects.filter(
+    # Obtener hasta 6 proyectos: primero los destacados, si son menos de 6
+    # completar con los últimos proyectos públicos del usuario
+    featured_qs = Project.objects.filter(
         user=user,
         is_public=True,
         featured=True
-    ).order_by('-end_date', '-created_at')[:6]
+    ).order_by('-end_date', '-created_at')
+    featured_projects = list(featured_qs[:6])
+    if len(featured_projects) < 6:
+        needed = 6 - len(featured_projects)
+        exclude_ids = [p.id for p in featured_projects]
+        extra_qs = Project.objects.filter(user=user, is_public=True).exclude(id__in=exclude_ids).order_by('-end_date', '-created_at')[:needed]
+        projects = featured_projects + list(extra_qs)
+    else:
+        projects = featured_projects
 
     skills = Skill.objects.filter(user=user).order_by('order', 'name')[:20]
     social_networks = SocialNetwork.objects.filter(user=user, is_public=True)
     
     context = {
-        
         'portfolio_user': user,
         'profile': profile,
-        'projects': featured_projects,
+        'projects': projects,
         'skills': skills,
         'social_networks': social_networks,
-        
     }
     return render(request, './publico/portfolio_public.html', context)
 

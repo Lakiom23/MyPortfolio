@@ -6,10 +6,10 @@
 
 {% block content %}
 <main class="flex flex-1 justify-center items-center py-10 px-4">
-    <div class="flex flex-col gap-8 max-w-2xl w-full bg-background-light dark:bg-zinc-800 p-8 rounded-xl shadow-md border border-gray-200 dark:border-white/10">
+    <div class="flex flex-col gap-8 max-w-2xl w-full bg-background-light dark:bg-gray-800 p-8 rounded-xl shadow-md border border-gray-200 dark:border-white/10">
         
         <div class="text-center">
-            <h1 class="text-text-main dark:text-slate-200 text-2xl font-bold leading-tight tracking-tight">
+            <h1 class="text-text-main dark:text-white text-2xl font-bold leading-tight tracking-tight">
                 {{ action|default:"Crear" }} Habilidad
             </h1>
             <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">
@@ -37,7 +37,7 @@
             {% csrf_token %}
             
             <div class="flex flex-col gap-2">
-                <label class="text-text-main dark:text-slate-300 text-sm font-medium" for="id_name">
+                <label class="text-text-main dark:text-white text-sm font-medium" for="id_name">
                     Nombre de la Habilidad *
                 </label>
                 <input type="text" name="name" id="id_name" 
@@ -48,7 +48,7 @@
             </div>
 
             <div class="flex flex-col gap-2">
-                <label class="text-text-main dark:text-slate-300 text-sm font-medium" for="id_description">
+                <label class="text-text-main dark:text-white text-sm font-medium" for="id_description">
                     Descripción
                 </label>
                 <textarea name="description" id="id_description" rows="3"
@@ -58,7 +58,7 @@
             </div>
 
             <div class="flex flex-col gap-2">
-                <label class="text-text-main dark:text-slate-300 text-sm font-medium" for="id_order">
+                <label class="text-text-main dark:text-white text-sm font-medium" for="id_order">
                     Orden de Visualización
                 </label>
                 <input type="number" name="order" id="id_order"
@@ -80,7 +80,7 @@
             </div>
         </form>
 
-        <div class="border-t border-gray-300 dark:border-zinc-600 pt-6 mt-6">
+        <div class="border-t border-gray-300 dark:border-white/10 pt-6 mt-6">
             <h4 class="text-sm font-medium text-text-main dark:text-slate-300 mb-3">💡 Ejemplos de Habilidades:</h4>
             <div class="flex flex-wrap gap-2">
                 <span class="px-3 py-1 text-sm bg-peach/50 text-[#b37424] dark:bg-peach/20 dark:text-peach rounded-full">Python</span>
@@ -107,10 +107,11 @@
     font-family: 'Inter', sans-serif;
 }
 
+/* Dark mode adjustments to match site-wide dark palette */
 .dark .input-base {
-    background-color: #3f3f46; /* dark:bg-zinc-700 */
-    border-color: #52525b; /* dark:border-zinc-600 */
-    color: white; /* dark:text-white */
+    background-color: #111827; /* gray-900 */
+    border-color: rgba(255,255,255,0.06); /* subtle white border */
+    color: #ffffff; /* text white */
 }
 
 .input-base:focus {

@@ -95,6 +95,10 @@ def skill_edit(request, skill_id):
         'skill': skill,
         'action': 'Editar',
     }
+    # calcular next_order por compatibilidad con el formulario
+    last_skill = Skill.objects.filter(user=request.user).order_by('-order').first()
+    next_order = (last_skill.order + 1) if last_skill else 0
+    context['next_order'] = next_order
     return render(request, './habilidades/skill_form.html', context)
     
 #elimnar habilidad    
